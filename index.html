@@ -417,6 +417,28 @@ header{padding:24px 24px 26px;background:linear-gradient(120deg,#fff,#edf3ff)}
 .saveOpt{display:flex!important;align-items:center;gap:8px;margin:8px 0 2px!important;font-size:13px!important;color:#1c2434!important}.saveOpt input{width:18px;height:18px;flex-shrink:0}
 .dlMv{width:100%;margin-top:4px;min-height:40px;padding:8px;border-radius:8px;border:1px dashed #a9c2ff;background:#f7f9ff;color:#2545ca;font-family:inherit;font-size:13px!important;font-weight:600}
 .dlMvAll{margin:10px 0 4px;padding:10px;border-radius:11px;border:1px dashed #a9c2ff;background:#f7f9ff}.dlMvAll small{display:block;font-size:11.5px;color:#697b9d;margin-top:5px;line-height:1.5}.dlMvAll select{width:100%;min-height:46px;padding:10px;border-radius:9px;border:1px solid #c7d7ff;background:#fff;font-family:inherit;font-size:14.5px;font-weight:700;color:#2545ca}
+/* 입금 캡쳐 · 호출 자리 · 알바 (일용직 일일 등록 위) */
+.depBox{border:1px solid #c9d5fb;background:#f6f8ff;border-radius:12px;padding:10px;margin:10px 0 12px}
+.depHead{display:flex;align-items:center;gap:8px}.depHead>div{flex:1;min-width:0}.depHead b{display:block;font-size:14px;color:#2545ca}.depHead small{font-size:11.5px;color:#55627a}
+.depAddBtn{border:0;border-radius:10px;background:#315bf5;color:#fff;font-family:inherit;font-size:14px;font-weight:800;padding:0 14px;min-height:44px;white-space:nowrap}
+.depPast{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:8px;font-size:12px;font-weight:700;color:#a0581c}.depPast button{border:1px solid #f1c98a;background:#fff4e5;color:#a0581c;border-radius:20px;padding:6px 10px;font-family:inherit;font-size:12px;font-weight:700;min-height:34px}
+.depGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+@media(min-width:600px){.depGrid{grid-template-columns:repeat(4,1fr)}}
+.depTile{position:relative;aspect-ratio:3/4;border-radius:11px;overflow:hidden;border:1px solid #dce5f2;background:#edf2f8;padding:0;font-family:inherit}
+.depTile img{width:100%;height:100%;object-fit:cover;display:block}
+.depTile.done{border:2px solid #4a9e87}.depTile.ph{border:2px dashed #9db6e6;background:#f3f7ff}
+.depNo{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;padding-top:30%;font-size:11.5px;font-weight:700;color:#8a95a7;line-height:1.4}.depNo i{font-style:normal;font-size:24px}.depNo.ph{color:#3263c3}.depNo.al{color:#6a45b5;background:#f3edfd}
+.depSt{position:absolute;top:6px;left:6px;font-size:10.5px;font-weight:800;padding:3px 6px;border-radius:6px;background:#b8653b;color:#fff}.depSt.ok{background:#23846c}.depSt.al{background:#7a55c7}
+.depMemoTag{position:absolute;top:6px;right:6px;font-size:11px;background:#fffe;border-radius:6px;padding:1px 4px}
+.depCap{position:absolute;left:0;right:0;bottom:0;padding:22px 7px 7px;background:linear-gradient(transparent,rgba(16,33,58,.92));color:#fff;text-align:left}.depCap b{display:block;font-size:13px}.depCap span{display:block;font-size:11px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.depOpt{display:block;width:100%;text-align:left;padding:14px;margin-bottom:8px;border-radius:12px;border:1px solid #dfe4ec;background:#fff;font-family:inherit;font-size:16px;font-weight:800;color:#1c2434}.depOpt small{display:block;font-size:12px;font-weight:500;color:#727c8e;margin-top:3px}.depOpt.on{border:2px solid #315bf5;background:#f6f8ff}
+.depSub{border:1px solid #e4e8f0;border-radius:12px;padding:10px;margin:-2px 0 10px;background:#fafbfd}
+.depRepl{display:flex;flex-direction:column;gap:6px;margin:8px 0}.depRepl button{text-align:left;padding:10px 12px;min-height:44px;border-radius:10px;border:1px solid #e4e8f0;background:#fff;font-family:inherit;font-size:13.5px;font-weight:700;color:#1c2434}.depRepl button.on{border:2px solid #7a55c7;background:#f3edfd;color:#6a45b5}
+.depImgBox{background:#101e33;border-radius:12px;overflow:hidden;max-height:52vh;display:flex;align-items:center;justify-content:center;min-height:120px}
+.depImgBox img{max-width:100%;max-height:52vh;display:block;cursor:zoom-in}
+.depImgBox.zoom{display:block;overflow:auto}.depImgBox.zoom img{max-width:none;max-height:none;width:220%}
+.depImgBox .none{color:#cbdaf2;text-align:center;padding:24px 12px;font-size:14px;line-height:1.6}.depImgBox .none button{margin-top:10px;border:0;border-radius:10px;background:#315bf5;color:#fff;font-family:inherit;font-size:15px;font-weight:800;padding:12px 18px}
+.depBtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:4px 0 6px}.depBtns button{min-height:44px;border-radius:9px;border:1px solid #e4e8f0;background:#fff;font-family:inherit;font-size:12.5px;font-weight:700;color:#55627a}.depBtns button.del{color:#b23b3b}.depBtns button:disabled{opacity:.4}
 /* Soft blue outlines for store cards */
 .peopleCard,.section{border:2px solid #b5cefa!important}
 .peopleCardTop,.secHead{border-bottom-color:#d6e5fc!important}
@@ -688,6 +710,7 @@ header{padding:24px 24px 26px;background:linear-gradient(120deg,#fff,#edf3ff)}
     <div class="taxStores" id="dlStores"></div>
     <div class="dlDateRow"><button onclick="dlMoveDate(-1)">◀</button><input type="date" id="dlDate" onchange="if(this.value){dlDate=this.value;renderDaily()}"><button onclick="dlMoveDate(1)">▶</button></div>
     <div class="dlDayName" id="dlDayName"></div>
+    <div id="depBox"></div>
     <label class="dlPrem"><input type="checkbox" id="dlPrem" onchange="dlTogglePrem(this.checked)"><span id="dlPremTxt"></span></label>
     <div id="dlCalls"></div>
     <button class="dlClip" onclick="dlClipboard()">📋 복사한 명단 바로 넣기<small>카톡에서 명단 복사 → 이 버튼 한 번</small></button>
@@ -707,6 +730,40 @@ header{padding:24px 24px 26px;background:linear-gradient(120deg,#fff,#edf3ff)}
 </div>
 
 
+
+<!-- + 올리기: 입금 캡쳐 / 호출 자리 / 알바 -->
+<input type="file" id="depFile" accept="image/*" multiple hidden onchange="depFilesPicked(this)">
+<input type="file" id="depFile1" accept="image/*" hidden onchange="depAttachPicked(this)">
+<div class="modalOverlay" id="depAddModal">
+  <div class="modalBox">
+    <h2 id="depAddT">+ 올리기</h2>
+    <button type="button" class="depOpt" onclick="depPickPhoto()">📷 입금 사진 올리기<small id="depPhotoSub">입금 보고 캡쳐 (여러 장 가능)</small></button>
+    <button type="button" class="depOpt" id="depOptCall" onclick="depShowSub('call')">📌 호출 자리 지정<small>미리 부른 파출 자리 · 그날 입금 사진을 여기에 올려요</small></button>
+    <div class="depSub" id="depCallBox" style="display:none">
+      <div class="payChips"><button type="button" data-t="half" onclick="depAddCall('half')">+ 반타임</button><button type="button" data-t="full" onclick="depAddCall('full')">+ 풀타임</button></div>
+      <div class="cfgHint" id="depCallCnt" style="margin:8px 0 0"></div>
+    </div>
+    <button type="button" class="depOpt" id="depOptAlba" onclick="depShowSub('alba')">🙋 알바로 대처<small>이름만 넣으면 끝</small></button>
+    <div class="depSub" id="depAlbaBox" style="display:none">
+      <input type="text" id="depAlbaName" placeholder="알바 이름" autocomplete="off">
+      <div class="dlRegs" id="depAlbaRecent" style="margin:8px 0 0"></div>
+      <div id="depRepl"></div>
+      <button type="button" class="dlPayBtn" style="background:#7a55c7;margin-top:8px" onclick="depAlbaSave()">🙋 알바 저장</button>
+    </div>
+    <div class="btnRow"><button class="bGray" onclick="document.getElementById('depAddModal').classList.remove('show')">닫기</button></div>
+  </div>
+</div>
+<div class="modalOverlay" id="depDetModal">
+  <div class="modalBox">
+    <h2 id="depDetT"></h2>
+    <div class="depImgBox" id="depImgBox"></div>
+    <div class="field" style="margin-top:12px"><label>금액 (누르면 그날 단가로)</label><div class="payChips" id="depQuick"><button type="button" data-t="half" onclick="depQuick('half')">반타임</button><button type="button" data-t="full" onclick="depQuick('full')">풀타임</button></div></div>
+    <div class="field twoCol"><div><label>금액 (원)</label><input type="number" id="depAmt" inputmode="numeric" placeholder="금액" oninput="depSetAmt(this)" onchange="depSaveCur()"></div><div><label>헬퍼 이름</label><input type="text" id="depName" list="daNames" autocomplete="off" placeholder="이름" onchange="depSetName(this)"></div></div>
+    <div class="field"><label>메모</label><textarea id="depMemo" style="min-height:70px" placeholder="근무시간·파트·특이사항" onchange="depSetMemo(this)"></textarea><div class="cfgHint" id="depHint" style="margin:6px 0 0"></div></div>
+    <div class="depBtns"><button type="button" id="depShareBtn" onclick="depShare()">📤 사진 공유</button><button type="button" id="depPhotoDelBtn" onclick="depPhotoDel()">🗑 사진만 삭제</button><button type="button" class="del" onclick="depDelItem()">❌ 이 건 삭제</button></div>
+    <div class="btnRow"><button class="bGray" onclick="depDetClose()">닫기</button><button class="bRed" id="depDoneBtn" onclick="depToggleDone()">✅ 처리 완료</button></div>
+  </div>
+</div>
 
 <!-- 업체 호출 붙여넣기 -->
 <div class="modalOverlay" id="callModal">
@@ -1827,6 +1884,7 @@ function renderDaily(){
       </div>${dlNorm(x.name) && STORES.length > 1 ? `<select class="dlMv" onchange="dlMoveOne(${k},this)"><option value="">↪ 잘못 올렸으면 다른 매장으로 옮기기</option>${STORES.filter(s2=>s2.id!==dlStore).map(s2=>`<option value="${s2.id}">${esc(s2.name)}점으로 옮기기</option>`).join('')}</select>` : ''}${Number(x.amt) > 130000 ? `<div class="dlDays ${x.days?'':'need'}">여러 날 몫이면 근무 일수 <input type="number" inputmode="numeric" min="1" value="${x.days||''}" placeholder="?" onchange="dlSetDays(${k},this)"> 일${x.days ? ` · 하루 ${won(Math.round(x.amt/x.days))}` : ' <b>← 세금 계산에 필요해요</b>'}</div>` : ''}${x.note ? `<div class="dlNote">붙여넣은 금액: ${esc(x.note)}</div>` : ''}
     </div>`).join('')
     : '<div class="dlEmpty">아직 등록된 일용직이 없어요.<br>카톡 명단(이름·등록번호)을 아래에 붙여넣거나 "+ 한 명 추가"를 누르세요.</div>';
+  if(typeof depRender==='function') depRender();
   const nNamed = list.filter(x=>dlNorm(x.name)).length;
   document.getElementById('dlMoveAll').innerHTML = nNamed && STORES.length > 1 ? `<div class="dlMvAll"><select id="dlMoveAllSel" onchange="dlMoveAll(this)"><option value="">↪ 이 날 명단 ${nNamed}명 전체를 다른 매장으로</option>${STORES.filter(s2=>s2.id!==dlStore).map(s2=>`<option value="${s2.id}">${esc(s2.name)}점으로 모두 옮기기</option>`).join('')}</select><small>명단을 다른 매장에 붙여넣었을 때 · 반·풀 금액은 옮긴 매장 단가로 다시 맞춰요 · ↶ 되돌리기 가능</small></div>` : '';
   dlTotal();
@@ -3480,6 +3538,8 @@ function mergeData(mine, theirs){
   out.__pay = [...pm.values()].filter(r=>!pdel[r.id]);
   const cm = new Map(); [...(mine.__calls||[]), ...(theirs.__calls||[])].forEach(c=>{ const o = cm.get(c.id); if(!o || (c.at||0) > (o.at||0)) cm.set(c.id, c); });
   out.__calls = [...cm.values()];
+  const eA = mine.__dep||{}, eB = theirs.__dep||{}; out.__dep = JSON.parse(JSON.stringify(eA));
+  Object.keys(eB).forEach(sid=>{ out.__dep[sid] = out.__dep[sid] || {}; Object.keys(eB[sid]).forEach(ds=>{ const a = out.__dep[sid][ds], b = eB[sid][ds]; if(!a || (b.at||0) > (a.at||0)) out.__dep[sid][ds] = JSON.parse(JSON.stringify(b)); }); });
   out.__mig = Object.assign({}, theirs.__mig||{}, mine.__mig||{});
   // 월별 인력 기록: 달마다 사람별로 합침 (같은 사람은 그 달 기록을 더 나중에 저장한 쪽)
   out.__monthly = {};
@@ -4074,6 +4134,199 @@ renderSafe = async function(){
     : `<div class="cfgHint" style="margin:8px 0 0">📁 <b>저장 폴더 고르기</b>: 폰 크롬은 앱이 폴더를 직접 고를 수 없어요. 크롬 <b>설정 → 다운로드 → "다운로드 위치 묻기"</b>를 켜면 저장할 때마다 폴더를 고를 수 있어요.</div>`;
   el.appendChild(box);
 };
+</script>
+<script>
+/* ================= 입금 캡쳐 · 호출 자리 · 알바 대처 (일용직 일일 등록 맨 위) =================
+   기록(금액·이름·메모·상태)은 allData.__dep[매장][날짜] → 백업·공유 파일에 함께 들어감
+   사진은 용량이 커서 이 기기 안(IndexedDB 'cwy_dep_img')에만 보관 · 60일 지나면 자동 정리 */
+const DEP_KEEP_DAYS = 60, DEP_ALBA_KEY = 'cwy_dep_alba';
+function depAll(){ allData.__dep = allData.__dep || {}; return allData.__dep; }
+function depDay(sid, ds, create){ const D = depAll(); if(!D[sid]){ if(!create) return null; D[sid] = {}; } if(!D[sid][ds] && create) D[sid][ds] = {at:0, list:[]}; return D[sid][ds]; }
+function depList(sid, ds){ const d = depDay(sid, ds, false); return d ? d.list : []; }
+function depSave(sid, ds){ const d = depDay(sid, ds, true); d.at = Date.now(); persist(); }
+const depIsPh = x=>x.kind==='call' && !x.hasImg && !x.imgGone;
+const depOpen = x=>x.kind!=='alba' && x.status!=='done';
+const depHm = t=>{ const d = new Date(t); return String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); };
+function depFind(id){ const D = depAll(); for(const sid of Object.keys(D)) for(const ds of Object.keys(D[sid])){ const x = (D[sid][ds].list||[]).find(y=>y.id===id); if(x) return {x, sid, ds}; } return null; }
+/* 사진 보관 */
+function depDb(){ return new Promise((res, rej)=>{ const r = indexedDB.open('cwy_dep_img', 1); r.onupgradeneeded = ()=>r.result.createObjectStore('img'); r.onsuccess = ()=>res(r.result); r.onerror = ()=>rej(r.error); }); }
+async function depImgPut(id, blob){
+  try{ const db = await depDb(); await new Promise((res, rej)=>{ const t = db.transaction('img','readwrite'), s = t.objectStore('img'); if(blob) s.put(blob, id); else s.delete(id); t.oncomplete = res; t.onerror = ()=>rej(t.error); }); return true; }
+  catch(e){ toast('사진을 저장하지 못했어요 · 저장 공간을 확인해 주세요'); return false; }
+}
+async function depImgGet(id){ try{ const db = await depDb(); return await new Promise(res=>{ const r = db.transaction('img').objectStore('img').get(id); r.onsuccess = ()=>res(r.result); r.onerror = ()=>res(null); }); }catch(e){ return null; } }
+const depUrls = new Map();
+async function depUrl(id){ if(depUrls.has(id)) return depUrls.get(id); const b = await depImgGet(id); if(!b) return ''; const u = URL.createObjectURL(b); depUrls.set(id, u); return u; }
+function depDropUrl(id){ if(depUrls.has(id)){ URL.revokeObjectURL(depUrls.get(id)); depUrls.delete(id); } }
+function depShrink(file){ return new Promise(res=>{ const u = URL.createObjectURL(file), im = new Image();
+  im.onload = ()=>{ const max = 1800; let w = im.naturalWidth, h = im.naturalHeight;
+    if(Math.max(w,h) <= max && file.size < 900000){ URL.revokeObjectURL(u); return res(file); }
+    const k = Math.min(1, max / Math.max(w,h)); w = Math.round(w*k); h = Math.round(h*k);
+    const c = document.createElement('canvas'); c.width = w; c.height = h; c.getContext('2d').drawImage(im, 0, 0, w, h);
+    c.toBlob(b=>{ URL.revokeObjectURL(u); res(b || file); }, 'image/jpeg', .88); };
+  im.onerror = ()=>{ URL.revokeObjectURL(u); res(file); }; im.src = u; }); }
+
+/* 일일 등록 화면 맨 위 칸 */
+function depRender(){
+  const el = document.getElementById('depBox'); if(!el) return;
+  const sid = dlStore, ds = dlDate;
+  const L = depList(sid, ds).slice().sort((a,b)=>depOpen(a)===depOpen(b) ? a.createdAt - b.createdAt : (depOpen(a) ? -1 : 1));
+  const tot = L.reduce((a,x)=>a+(Number(x.amount)||0),0), done = L.filter(x=>!depOpen(x)).length, ph = L.filter(depIsPh).length;
+  const D = (depAll()[sid]||{}), past = Object.keys(D).filter(k=>k < ds).sort().map(k=>[k, (D[k].list||[]).filter(depOpen).length]).filter(([,n])=>n);
+  el.innerHTML = `<div class="depBox">
+    <div class="depHead"><div><b>📷 입금 캡쳐 · 호출 자리 · 알바</b><small>${L.length ? `${L.length}건 · 완료 ${done}${ph ? ` · 📌 사진 대기 ${ph}` : ''}${tot ? ` · ${won(tot)}` : ''}` : '이 날 올린 캡쳐가 없어요'}</small></div><button type="button" class="depAddBtn" onclick="depOpenAdd()">+ 올리기</button></div>
+    ${past.length ? `<div class="depPast">⏰ 전날까지 미처리 ${past.map(([k,n])=>`<button type="button" onclick="dlDate='${k}';renderDaily()">${fmtD(k)} ${n}건</button>`).join('')}</div>` : ''}
+    ${L.length ? `<div class="depGrid">${L.map(depTile).join('')}</div>` : ''}
+  </div>`;
+  el.querySelectorAll('img[data-depimg]').forEach(async im=>{ const u = await depUrl(im.dataset.depimg); if(u) im.src = u; });
+}
+function depTile(x){
+  const ok = !depOpen(x), isPh = depIsPh(x);
+  const media = x.hasImg ? `<img data-depimg="${x.id}" alt="">` : isPh ? `<div class="depNo ph"><i>📌</i>호출 자리<br>사진 올리기</div>` : x.kind==='alba' ? `<div class="depNo al"><i>🙋</i>알바</div>` : `<div class="depNo">사진<br>삭제됨</div>`;
+  const st = x.kind==='alba' ? '<span class="depSt al">🙋 알바</span>' : `<span class="depSt ${ok?'ok':''}">${ok ? '✅ 완료' : isPh ? '📌 사진 대기' : '대기'}</span>`;
+  const big = x.kind==='alba' && !x.amount ? (esc(x.name) || '이름 미입력') : (x.amount ? won(Number(x.amount)) : '금액 미입력');
+  const small = x.kind==='alba' ? (x.amount ? '알바 ' + esc(x.name) : '알바 대처') : (esc(x.name) || (isPh ? (DL_NAME[x.shift]||'') + ' 호출 자리' : depHm(x.takenAt || x.createdAt)));
+  return `<button type="button" class="depTile ${ok?'done':''} ${isPh?'ph':''}" onclick="depOpenDet('${x.id}')">${media}${st}${x.memo ? '<span class="depMemoTag">📝</span>' : ''}<span class="depCap"><b>${big}</b><span>${small}</span></span></button>`;
+}
+
+/* + 올리기 */
+function depOpenAdd(){
+  const n = depList(dlStore, dlDate).filter(depIsPh).length, prem = dlPrem(dlStore, dlDate);
+  document.getElementById('depAddT').textContent = `${stName(dlStore)}점 · ${dlDayName(dlDate)}`;
+  document.getElementById('depPhotoSub').textContent = n ? `📌 호출 자리 ${n}곳에 순서대로 채워져요` : '입금 보고 캡쳐 (여러 장 가능)';
+  document.querySelectorAll('#depCallBox [data-t]').forEach(b=>b.textContent = `+ ${DL_NAME[b.dataset.t]} ${won(dlRate(b.dataset.t, prem))}`);
+  ['depCallBox','depAlbaBox'].forEach(id=>document.getElementById(id).style.display = 'none');
+  ['depOptCall','depOptAlba'].forEach(id=>document.getElementById(id).classList.remove('on'));
+  document.getElementById('depAlbaName').value = '';
+  document.getElementById('depAddModal').classList.add('show');
+}
+function depPickPhoto(){ document.getElementById('depFile').click(); document.getElementById('depAddModal').classList.remove('show'); }
+async function depFilesPicked(input){
+  const files = [...(input.files||[])].filter(f=>f.type && f.type.startsWith('image/')).sort((a,b)=>(a.lastModified||0)-(b.lastModified||0)); input.value = '';
+  if(!files.length) return;
+  const sid = dlStore, ds = dlDate, d = depDay(sid, ds, true); let filled = 0;
+  toast('사진 올리는 중…');
+  for(const f of files){
+    const b = await depShrink(f), ph = d.list.filter(depIsPh).sort((a,c)=>a.createdAt - c.createdAt)[0];
+    const x = ph || {id:uid(), kind:'', amount:'', name:'', memo:'', status:'wait', createdAt:Date.now()};
+    if(!(await depImgPut(x.id, b))) break;
+    x.hasImg = true; x.imgGone = false; x.takenAt = f.lastModified || null;
+    if(ph) filled++; else d.list.push(x);
+  }
+  depSave(sid, ds); depRender();
+  toast(filled ? `호출 자리 ${filled}곳에 사진을 채웠어요${files.length > filled ? ` · 새로 ${files.length - filled}장` : ''}` : `${stName(sid)}점 ${files.length}장 올렸어요`);
+}
+function depShowSub(k){
+  const call = k==='call';
+  document.getElementById('depCallBox').style.display = call ? '' : 'none';
+  document.getElementById('depAlbaBox').style.display = call ? 'none' : '';
+  document.getElementById('depOptCall').classList.toggle('on', call);
+  document.getElementById('depOptAlba').classList.toggle('on', !call);
+  if(call){ depCallCnt(); return; }
+  let rec = []; try{ rec = JSON.parse(localStorage.getItem(DEP_ALBA_KEY) || '[]'); }catch(e){}
+  document.getElementById('depAlbaRecent').innerHTML = rec.map(n=>`<button type="button" data-n="${esc(n)}" onclick="document.getElementById('depAlbaName').value=this.dataset.n">${esc(n)}</button>`).join('');
+  const ph = depList(dlStore, dlDate).filter(depIsPh);
+  depRep = ph.length ? ph[0].id : 'new';
+  document.getElementById('depRepl').innerHTML = ph.length ? `<div class="cfgHint" style="margin:10px 0 0">지정한 호출 자리를 알바로 바꿀까요?</div><div class="depRepl">${ph.map((p,i)=>`<button type="button" data-r="${p.id}" class="${i===0?'on':''}" onclick="depPickRep(this)">📌 ${i+1}번 호출 자리${p.shift ? ' (' + DL_NAME[p.shift] + ')' : ''} → 알바로 (파출 취소)</button>`).join('')}<button type="button" data-r="new" onclick="depPickRep(this)">＋ 새로 추가 (파출 그대로)</button></div>` : '';
+  setTimeout(()=>document.getElementById('depAlbaName').focus(), 50);
+}
+let depRep = 'new';
+function depPickRep(b){ depRep = b.dataset.r; document.querySelectorAll('#depRepl [data-r]').forEach(x=>x.classList.toggle('on', x===b)); }
+function depCallCnt(){ const n = depList(dlStore, dlDate).filter(depIsPh).length; document.getElementById('depCallCnt').textContent = n ? `${dlDayName(dlDate)} 호출 자리 ${n}곳 지정됨 · 그날 입금 사진을 올리면 채워져요` : '누를 때마다 자리가 하나씩 생겨요 · 금액은 그날 단가로 들어가요'; }
+function depAddCall(t){
+  const d = depDay(dlStore, dlDate, true);
+  d.list.push({id:uid(), kind:'call', shift:t, amount:String(dlRate(t, dlPrem(dlStore, dlDate))), name:'', memo:'', status:'wait', hasImg:false, createdAt:Date.now()});
+  depSave(dlStore, dlDate); depCallCnt(); depRender(); toast(`${stName(dlStore)}점 ${DL_NAME[t]} 자리 지정`);
+}
+function depAlbaSave(){
+  const name = dlNorm(document.getElementById('depAlbaName').value);
+  if(!name){ toast('알바 이름을 넣어 주세요'); document.getElementById('depAlbaName').focus(); return; }
+  let rec = []; try{ rec = JSON.parse(localStorage.getItem(DEP_ALBA_KEY) || '[]'); }catch(e){}
+  try{ localStorage.setItem(DEP_ALBA_KEY, JSON.stringify([name, ...rec.filter(n=>n!==name)].slice(0, 8))); }catch(e){}
+  const sid = dlStore, ds = dlDate, d = depDay(sid, ds, true), ph = depRep!=='new' && d.list.find(x=>x.id===depRep);
+  if(ph){
+    if(!confirm(`파출 취소 연락하셨나요?\n\n${stName(sid)}점 ${dlDayName(ds)} 호출 자리를 알바 ${name}(으)로 바꿔요.\n파출 업체에 취소 연락을 꼭 해 주세요.`)) return;
+    ph.kind = 'alba'; ph.name = name; ph.amount = ''; ph.status = 'done'; ph.memo = (ph.memo ? ph.memo + '\n' : '') + '파출 취소 → 알바 대처';
+  } else d.list.push({id:uid(), kind:'alba', name, amount:'', memo:'', status:'done', hasImg:false, createdAt:Date.now()});
+  depSave(sid, ds); document.getElementById('depAddModal').classList.remove('show'); depRender();
+  toast(`${stName(sid)}점 알바 ${name} 저장`);
+}
+
+/* 크게 보기 · 금액 · 이름 · 처리 완료 */
+let depCur = null;
+function depOpenDet(id){ depCur = depFind(id); if(!depCur) return; depFillDet(); document.getElementById('depDetModal').classList.add('show'); }
+function depDetClose(){ document.getElementById('depDetModal').classList.remove('show'); depCur = null; renderDaily(); }
+function depSaveCur(){ if(depCur) depSave(depCur.sid, depCur.ds); }
+function depFillDet(){
+  const {x, sid, ds} = depCur, prem = dlPrem(sid, ds);
+  document.getElementById('depDetT').textContent = `${stName(sid)}점 · ${dlDayName(ds)}` + (x.kind==='alba' ? ' · 🙋 알바' : depIsPh(x) ? ' · 📌 호출 자리' : '');
+  const box = document.getElementById('depImgBox'); box.classList.remove('zoom');
+  if(x.hasImg){ box.innerHTML = `<img id="depBig" alt="입금 캡쳐" onclick="document.getElementById('depImgBox').classList.toggle('zoom')">`; depUrl(x.id).then(u=>{ const im = document.getElementById('depBig'); if(im && u) im.src = u; }); }
+  else box.innerHTML = `<div class="none">${x.kind==='alba' ? '🙋 알바로 대처<br><b style="color:#fff;font-size:18px">' + (esc(x.name) || '이름 미입력') + '</b><br><button type="button" onclick="document.getElementById(\'depFile1\').click()">📷 사진 올리기 (선택)</button>' : (depIsPh(x) ? '📌 미리 지정한 호출 자리예요' : '사진이 삭제됐어요 · 기록만 남아 있어요') + '<br><button type="button" onclick="document.getElementById(\'depFile1\').click()">📷 입금 사진 올리기</button>'}</div>`;
+  document.querySelectorAll('#depQuick [data-t]').forEach(b=>{ const v = dlRate(b.dataset.t, prem); b.textContent = `${DL_NAME[b.dataset.t]} ${won(v)}`; b.classList.toggle('on', Number(x.amount)===v); });
+  document.getElementById('depAmt').value = x.amount || '';
+  document.getElementById('depName').value = x.name || '';
+  document.getElementById('depMemo').value = x.memo || '';
+  document.getElementById('daNames').innerHTML = Object.keys(dlBook()).sort().map(n=>`<option value="${esc(n)}">`).join('');
+  document.getElementById('depHint').textContent = x.kind==='alba' ? '' : '이름을 넣고 ✅ 처리 완료를 누르면 아래 일용직 명단에도 자동으로 들어가요 (등록번호는 기억해 둔 것으로 채워요)';
+  document.getElementById('depShareBtn').disabled = !x.hasImg; document.getElementById('depPhotoDelBtn').disabled = !x.hasImg;
+  const done = x.status==='done' && x.kind!=='alba';
+  const b = document.getElementById('depDoneBtn'); b.style.display = x.kind==='alba' ? 'none' : ''; b.textContent = done ? '↩ 대기로' : '✅ 처리 완료';
+}
+function depQuick(t){ if(!depCur) return; depCur.x.amount = String(dlRate(t, dlPrem(depCur.sid, depCur.ds))); depSaveCur(); depFillDet(); }
+function depSetAmt(el){ if(!depCur) return; depCur.x.amount = String(el.value||'').replace(/\D/g,''); document.querySelectorAll('#depQuick [data-t]').forEach(b=>b.classList.toggle('on', Number(depCur.x.amount)===dlRate(b.dataset.t, dlPrem(depCur.sid, depCur.ds)))); }
+function depSetName(el){ if(!depCur) return; depCur.x.name = dlNorm(el.value); depSaveCur(); }
+function depSetMemo(el){ if(!depCur) return; depCur.x.memo = el.value; depSaveCur(); }
+function depToggleDone(){
+  if(!depCur) return; const {x, sid, ds} = depCur;
+  if(x.status==='done'){ x.status = 'wait'; depSaveCur(); depFillDet(); toast('대기로 되돌렸어요'); return; }
+  x.amount = String(document.getElementById('depAmt').value||'').replace(/\D/g,''); x.name = dlNorm(document.getElementById('depName').value); x.memo = document.getElementById('depMemo').value;
+  if(!Number(x.amount)){ toast('금액을 먼저 넣어 주세요'); document.getElementById('depAmt').focus(); return; }
+  x.status = 'done'; x.doneAt = Date.now();
+  let added = '';
+  if(x.name){
+    const d = dlDay(sid, ds, true);
+    if(!d.list.some(y=>dlNorm(y.name)===x.name)){
+      const amt = Number(x.amount), type = dlTypeFromAmt(amt), rate = dlRate(type, dlPrem(sid, ds));
+      const y = {id:uid(), name:x.name, rrn:'', acct:'', type, amt, auto: amt===rate};
+      if(amt > 130000) y.days = dlGuessDays(amt);
+      dlFill(y); delete y.guess; d.list.push(y); dlRemember(y); d.at = Date.now();
+      added = ` · 일용직 명단에 ${x.name} 추가`;
+    }
+  }
+  depSaveCur(); depDetClose(); toast('처리 완료' + added);
+}
+async function depAttachPicked(input){
+  const f = input.files && input.files[0]; input.value = ''; if(!f || !depCur) return;
+  const b = await depShrink(f); if(!(await depImgPut(depCur.x.id, b))) return;
+  depDropUrl(depCur.x.id); depCur.x.hasImg = true; depCur.x.imgGone = false; depCur.x.takenAt = f.lastModified || null;
+  depSaveCur(); depFillDet(); depRender(); toast('입금 사진을 올렸어요');
+}
+async function depShare(){
+  if(!depCur || !depCur.x.hasImg) return;
+  const b = await depImgGet(depCur.x.id); if(!b){ toast('사진을 찾지 못했어요'); return; }
+  const file = new File([b], `입금캡쳐_${stName(depCur.sid)}_${depCur.ds}.jpg`, {type: b.type || 'image/jpeg'});
+  try{ if(navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file]}); return; } }catch(e){ if(e && e.name==='AbortError') return; }
+  saveFile(file);
+}
+async function depPhotoDel(){
+  if(!depCur || !depCur.x.hasImg || !confirm('사진만 지울까요? (금액·이름 기록은 남아요)')) return;
+  await depImgPut(depCur.x.id, null); depDropUrl(depCur.x.id); depCur.x.hasImg = false; depCur.x.imgGone = true;
+  depSaveCur(); depFillDet(); toast('사진을 지웠어요');
+}
+async function depDelItem(){
+  if(!depCur || !confirm('이 건을 통째로 지울까요?')) return;
+  const {x, sid, ds} = depCur, d = depDay(sid, ds, false);
+  if(x.hasImg){ await depImgPut(x.id, null); depDropUrl(x.id); }
+  if(d) d.list = d.list.filter(y=>y!==x);
+  depSave(sid, ds); depDetClose(); toast('삭제했어요');
+}
+/* 60일 지난 캡쳐 기록·사진 자동 정리 */
+(function(){
+  const lim = addDays(today(), -DEP_KEEP_DAYS), D = allData.__dep || {}; let ch = false;
+  Object.keys(D).forEach(sid=>Object.keys(D[sid]||{}).forEach(ds=>{ if(ds < lim){ (D[sid][ds].list||[]).forEach(x=>{ if(x.hasImg) depImgPut(x.id, null); }); delete D[sid][ds]; ch = true; } }));
+  if(ch) persist();
+})();
 </script>
 <script>
 (()=>{
