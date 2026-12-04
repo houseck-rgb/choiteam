@@ -468,11 +468,19 @@ header{padding:24px 24px 26px;background:linear-gradient(120deg,#fff,#edf3ff)}
 .wCard .payBtns{padding:6px 0 8px;flex-wrap:wrap}
 .day.join{background:#1f6fb2;border-color:#1f6fb2;color:#fff;font-weight:900}.day.leave{background:#b23b3b;border-color:#b23b3b;color:#fff}
 .logItem .tp.towait,.oc .ev.towait{background:#ad691d}
+.wSt{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:8px}
+.wSt button{padding:10px 3px;min-height:56px;border-radius:10px;border:1px solid #e4e8f0;background:#fff;font-family:inherit;font-size:13.5px;font-weight:800;color:#8b96a8;line-height:1.3}
+.wSt button small{display:block;font-size:10.5px;font-weight:500}
+.wSt button.on[data-v=""]{background:#e7f5ef;border-color:#9fd6bf;color:#168364}
+.wSt button.on[data-v=wait]{background:#fff2e5;border-color:#e0a24a;color:#ad691d}
+.wSt button.on[data-v=void]{background:#fde8e8;border-color:#f0b4b4;color:#b23b3b}
+.tag.wait{background:#fff2e5;color:#ad691d}
+.mrTag.t대기{background:#fff2e5;color:#ad691d}
 </style>
 </head>
 <body>
 
-<header><div class="headerInner"><div class="brandLine"><div class="wordmark"><span class="brandDot"></span>CHOI CEO <span style="font-weight:400;color:#9aa4b5">/ PEOPLE</span></div><span style="display:flex;align-items:center;gap:8px"><button type="button" class="devShare" onclick="exportData()">📲 다른 기기 공유</button><span class="workspaceTag">직원 관리 · v12.5-1</span><a class="helperLink" href="https://helperpay.vercel.app/" target="_blank" rel="noopener">🤝 헬퍼앱</a></span></div>
+<header><div class="headerInner"><div class="brandLine"><div class="wordmark"><span class="brandDot"></span>CHOI CEO <span style="font-weight:400;color:#9aa4b5">/ PEOPLE</span></div><span style="display:flex;align-items:center;gap:8px"><button type="button" class="devShare" onclick="exportData()">📲 다른 기기 공유</button><span class="workspaceTag">직원 관리 · v12.5-2</span><a class="helperLink" href="https://helperpay.vercel.app/" target="_blank" rel="noopener">🤝 헬퍼앱</a></span></div>
   <div class="title" id="hTitle">구로점 직원 리스트</div>
   <div class="sub">함께 일하는 사람들, 한눈에 관리하세요.</div>
 </div></header>
@@ -595,6 +603,16 @@ header{padding:24px 24px 26px;background:linear-gradient(120deg,#fff,#edf3ff)}
     <div class="field dates">
       <div><label>입사일</label><input type="date" id="mIn" onchange="updPay()"></div>
       <div><label>퇴사일 (퇴사 시 입력)</label><input type="date" id="mOut" onchange="updPay()"></div>
+    </div>
+    <div class="field">
+      <label>⏳ 출근 상태 <small style="font-weight:500;color:#8a95a7">— 등록했는데 안 나오거나 기다리는 사람은 여기서 고르고 저장</small></label>
+      <div class="wSt" id="mWaitSt">
+        <button type="button" data-v="" onclick="setMWait('')">✅ 정상<small>출근하는 직원</small></button>
+        <button type="button" data-v="wait" onclick="setMWait('wait')">⏳ 대기<small>출근 전 · 연락 기다림</small></button>
+        <button type="button" data-v="void" onclick="setMWait('void')">🚫 출근 안 함<small>입사 무효 → 대기 명단</small></button>
+      </div>
+      <div id="mWaitRs"></div>
+      <div class="cfgHint" id="mWaitHint" style="margin:4px 0 0"></div>
     </div>
     <div class="field">
       <label id="calLabel">근무 기록 (날짜를 누르면 휴무·결근·오전/오후 반타임)</label>
@@ -982,6 +1000,7 @@ function renderPeopleOverview(){
     const dot=document.createElement('span');dot.className='personDot'+(isOffToday(p)?' resting':isIn(p)?' working':'');button.append(dot);
     if(p.role){const role=document.createElement('span');role.className='personRole';role.textContent=p.role;button.append(role);}
     const nm=document.createElement('span');nm.className='personName'+(!p.name?' blank':'')+(permitNotReady(p)?' noPermit':'');nm.textContent=p.name||'미등록';button.append(nm);
+    if((allData.__wait||{})[p.id]){const wt=document.createElement('span');wt.className='tag wait';wt.textContent='대기';button.append(wt);}
     button.onclick=()=>{switchStore(st.id);openMemo(sec.id,i);};part.append(button);
    });
    if(!part.querySelector('button')){const none=document.createElement('div');none.className='emptyPart';none.textContent='등록된 직원 없음';part.append(none);}card.append(part);
@@ -1124,7 +1143,7 @@ function monthSnapBuild(ym){
   STORES.forEach(st=>st.sections.forEach(sec=>((allData[st.id]||{})[sec.id]||[]).forEach(p=>{
     if(!p.name || !activeInMonth(p, ym)) return;
     const L = ((allData.__log||{})[st.id]||[]).filter(x=>x.staffId===p.id && x.date && x.date.slice(0,7)===ym);
-    const status = L.some(x=>x.type==='todaily') ? '일용직 전환' : (p.leaveDate && p.leaveDate.slice(0,7)===ym) ? '퇴사' : (p.joinDate && p.joinDate.slice(0,7)===ym) ? '입사' : (staffType(p)==='daily' ? '일용직' : '재직');
+    const status = L.some(x=>x.type==='todaily') ? '일용직 전환' : (allData.__wait||{})[p.id] ? '대기' : (p.leaveDate && p.leaveDate.slice(0,7)===ym) ? '퇴사' : (p.joinDate && p.joinDate.slice(0,7)===ym) ? '입사' : (staffType(p)==='daily' ? '일용직' : '재직');
     people.push(Object.assign(mPick(p), {store:st.id, storeName:st.name, secName:sec.name, mStatus:status})); seen.add(p.id);
   })));
   // 이 달에 일용직으로 넘어가 직원 명단에서 빠진 사람
@@ -1534,19 +1553,36 @@ function ioVoid(){
   if(!p.name){ toast('이름이 없는 칸이에요 · 이름을 먼저 넣어 주세요'); return; }
   if(!confirm(`${p.name} 입사${p.joinDate ? '(' + p.joinDate + ')' : ''}를 무효 처리할까요?\n\n직원 명단에서 빠지고 ⏳ 대기 명단으로 가요.\n왜 안 됐는지(태도·인성·연락두절·거짓말·재낌)는 다음 화면에서 체크하세요.\n\n잘못 눌렀으면 대기 명단의 "↩ 직원으로 복귀"나 ↶ 되돌리기로 살릴 수 있어요.`)) return;
   snap(p.name + ' 입사 무효');
-  const st = STORES.find(x=>x.id===storeId), w = waitMake(p, storeId, secObj.name, '입사 무효');
+  const w = voidStaff(ioCur.sec, ioCur.i, null);
+  persist(); closeIo(); render();
+  openWait(storeId, w.id);
+  toast(`${w.name} 입사 무효 · ${stName(storeId)}점 대기 명단으로 옮겼어요`);
+}
+/* 입사 무효 공통: 지금 매장의 직원 칸을 대기 명단으로 (자리는 같은 직급 빈 칸) */
+function voidStaff(secId, i, reasons){
+  const secObj = SECTIONS.find(x=>x.id===secId), p = data[secId][i];
+  const w = waitMake(p, storeId, secObj.name, '입사 무효');
   w.voidDate = p.joinDate || ''; w.snap = JSON.parse(JSON.stringify(p));
   const old = waitAll()[p.id]; if(old){ w.reasons = old.reasons || []; w.memo = old.memo || ''; w.addedAt = old.addedAt || w.addedAt; }
+  if(reasons) w.reasons = reasons.slice();
   waitPut(w);
   setLog(p, secObj.name, 'join', '');
   setLog(p, secObj.name, 'towait', today());
   allData.__del = allData.__del || {}; allData.__del[p.id] = Date.now();
-  data[ioCur.sec][ioCur.i] = blank(p.role);
+  data[secId][i] = blank(p.role);
   lastAction = `${p.name} 입사 무효 → 대기`;
-  persist(); closeIo(); render();
-  openWait(storeId, w.id);
-  toast(`${p.name} 입사 무효 · ${st.name}점 대기 명단으로 옮겼어요`);
+  return w;
 }
+/* 직원 창 안의 출근 상태: 정상 · 대기(직원 명단에 그대로 + 대기 명단에 자동) · 출근 안 함(입사 무효) */
+let mWaitSt = '', mWaitRs = [];
+function setMWait(v){
+  mWaitSt = v;
+  document.querySelectorAll('#mWaitSt button').forEach(b=>b.classList.toggle('on', b.dataset.v===v));
+  document.getElementById('mWaitRs').innerHTML = v ? `<div class="wRs"><span class="lb">안 된 이유</span>${WAIT_REASONS.map(r=>`<button type="button" class="${mWaitRs.includes(r)?'on':''}" onclick="toggleMWaitR('${r}')">${r}</button>`).join('')}</div>` : '';
+  document.getElementById('mWaitHint').textContent = v==='wait' ? '저장하면 직원 명단에 그대로 있으면서 ⏳ 대기 명단에도 자동으로 들어가요 (이름 옆에 "대기" 표시)'
+    : v==='void' ? '저장하면 직원 명단에서 빠지고 ⏳ 대기 명단으로 가요 · 잘못했으면 대기 명단에서 ↩ 직원으로 복귀' : '';
+}
+function toggleMWaitR(r){ const i = mWaitRs.indexOf(r); if(i>=0) mWaitRs.splice(i,1); else mWaitRs.push(r); setMWait(mWaitSt); }
 function closeIo(){ document.getElementById('ioModal').classList.remove('show'); ioCur = null; }
 function ioDo(type, date, keep){
   if(!ioCur) return;
@@ -3095,7 +3131,7 @@ function render(){
           ${isOffToday(p) ? `<button class="att offday" disabled>휴무</button>` : `<button class="att ${isIn(p)?'on':''}" ${isLeft(p)?'disabled':''} onclick="toggleAtt('${s.id}',${i})">${isIn(p)?'✓<br>출근':'출근'}</button>`}
           <button class="nameBtn" onclick="openMemo('${s.id}',${i})">
             ${p.role && !(p.daily && p.role==='일용') ? `<span class="role">${esc(p.role)}</span>` : ''}<span class="nm ${p.name?'':'empty'} ${permitNotReady(p)?'noPermit':''}">${p.name ? esc(p.name) : '이름'}</span>
-            ${permitTag(p)}${(typeof docCount==='function' && docCount(p.id)) ? '<span class="docTag">🪪' + docCount(p.id) + '</span>' : ''}${p.leaveDate && p.leaveDate > today() ? '<span class="tag out">예정</span>' : ''}
+            ${permitTag(p)}${(allData.__wait||{})[p.id] ? '<span class="tag wait">⏳대기</span>' : ''}${(typeof docCount==='function' && docCount(p.id)) ? '<span class="docTag">🪪' + docCount(p.id) + '</span>' : ''}${p.leaveDate && p.leaveDate > today() ? '<span class="tag out">예정</span>' : ''}
             ${p.memo ? '<span class="memoTag">📝</span>' : ''}
           </button>
           <div class="checks">
@@ -3284,7 +3320,7 @@ function renderWait(){
       ${info ? `<div class="wInfo">${esc(info)}</div>` : ''}
       ${waitReasonChips(w)}
       <textarea class="wMemo" placeholder="메모 — 왜 안 됐는지, 다시 불러도 되는지 등" onchange="waitMemo('${w.id}',this.value)">${esc(w.memo || '')}</textarea>
-      <div class="payBtns">${tel ? `<button onclick="location.href='tel:${tel}'">📞 전화</button>` : ''}<button onclick="waitInfo('${w.id}')">🗂 정보</button>${w.snap && !live ? `<button onclick="waitRestore('${w.id}')">↩ 직원으로 복귀</button>` : ''}<button class="del" onclick="waitDel('${w.id}')">빼기</button></div>
+      <div class="payBtns">${tel ? `<button onclick="location.href='tel:${tel}'">📞 전화</button>` : ''}${live ? `<button onclick="waitGoStaff('${w.id}')">✏ 직원 창</button>` : ''}<button onclick="waitInfo('${w.id}')">🗂 정보</button>${w.snap && !live ? `<button onclick="waitRestore('${w.id}')">↩ 직원으로 복귀</button>` : ''}<button class="del" onclick="waitDel('${w.id}')">빼기</button></div>
     </div>`;
   }).join('') : `<div class="dlEmpty">대기 명단이 비어 있어요.<br>입·퇴 버튼 달력에서 입사일을 한 번 더 누르거나(입사 무효),<br>월별 인력 기록에서 ⏳ 대기를 누르면 여기에 들어와요.</div>`;
 }
@@ -3327,6 +3363,7 @@ function waitRestore(id){
   waitDrop(id); persist(); render(); waitRefresh();
   toast(`${w.name} ${st.name}점 ${sec.name}으로 복귀했어요`);
 }
+function waitGoStaff(id){ const f = findLive(id); if(!f) return; document.getElementById('waitModal').classList.remove('show'); goStaff(f.st.id, f.sec.id, f.i); }
 function waitShare(){
   const L = waitList(waitStore);
   if(!L.length){ toast('대기 명단이 비어 있어요'); return; }
@@ -3377,6 +3414,7 @@ function openMemo(sec, i){
   document.getElementById('mDayHours').value = p.dayHours || '';
   document.getElementById('mMonthly').value = p.monthly || '';
   updContact(); updDday();
+  { const w = (allData.__wait||{})[p.id]; mWaitRs = w ? (w.reasons||[]).slice() : []; setMWait(w ? 'wait' : ''); }
   calMonth = viewMonth; calOff = (p.off||[]).slice(); calWork = (p.workDays||[]).slice(); calMark = JSON.parse(JSON.stringify(p.marks||{})); calHalf = (p.halfDays||[]).slice(); calModeW = p.calMode==='work';
   document.getElementById('mDayWage').value = p.dayWage || '';
   mType = 'x'; setMType(staffType(p));
@@ -3438,7 +3476,28 @@ function saveMemo(){
   const calNow = calSig(p);
   if(calNow !== calBefore) p.calAt = Date.now();
   p.memoAt = Date.now(); touch(p);
+  // 출근 안 함: 입사 무효 → 대기 명단 (위치 이동은 하지 않음)
+  if(mWaitSt==='void'){
+    if(!p.name){ toast('이름을 먼저 넣어 주세요'); return null; }
+    if(!confirm(`${p.name}을(를) 출근 안 함(입사 무효)으로 처리할까요?\n\n직원 명단에서 빠지고 ⏳ 대기 명단으로 가요` + (mWaitRs.length ? `\n안 된 이유: ${mWaitRs.join(', ')}` : '') + `\n\n잘못했으면 대기 명단에서 ↩ 직원으로 복귀`)) return null;
+    snap(p.name + ' 출근 안 함');
+    const w = voidStaff(cur.sec, cur.i, mWaitRs);
+    if(persist()){ closeMemo(); render(); toast(`${w.name} 출근 안 함 · 대기 명단으로 옮겼어요`); }
+    return null;
+  }
+  const oldId = p.id;
   const moved = moveStaffIfNeeded(p);
+  // 대기: 직원 명단에 그대로 두고 대기 명단에도 자동으로 (정상으로 바꾸면 대기 명단에서 빠짐)
+  {
+    const prev = waitAll()[oldId] || waitAll()[p.id];
+    if(oldId !== p.id && waitAll()[oldId]) waitDrop(oldId);
+    const loc = findLive(p.id);
+    if(mWaitSt==='wait' && loc){
+      const w = waitMake(p, loc.st.id, loc.sec.name, prev ? prev.from : '출근 전 대기');
+      if(prev){ w.memo = prev.memo || ''; w.addedAt = prev.addedAt || w.addedAt; }
+      w.reasons = mWaitRs.slice(); waitPut(w);
+    } else if(!mWaitSt && prev) waitDrop(prev.id);
+  }
   const merged = (typeof mergeSameName==='function') ? mergeSameName(p) : '';
   if(persist()){ toast(merged || (moved ? moved + '(으)로 옮겼어요' : '저장되었습니다')); closeMemo(); render(); return p; }
   return null;
