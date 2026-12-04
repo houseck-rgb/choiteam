@@ -443,11 +443,36 @@ header{padding:24px 24px 26px;background:linear-gradient(120deg,#fff,#edf3ff)}
 .peopleCard,.section{border:2px solid #b5cefa!important}
 .peopleCardTop,.secHead{border-bottom-color:#d6e5fc!important}
 .peopleCardFoot{border-top-color:#d6e5fc!important}
+/* 대기 명단 · 입사일 달력 · 월별 기록 공유 방식 */
+#arcModal{z-index:120}
+.mrItem{display:grid;grid-template-columns:minmax(0,1fr) 60px;gap:6px;margin-bottom:6px}.mrItem .mrP{margin:0}
+.mrWait{border:1px dashed #e0b77a;background:#fffaf2;border-radius:10px;font-family:inherit;font-size:12px;font-weight:800;color:#ad691d;line-height:1.35;padding:4px;min-height:44px}
+.mrWait.on{border-style:solid;background:#ad691d;border-color:#ad691d;color:#fff}
+.mrTag.t입사무효{background:#fff2e5;color:#ad691d}
+.wRs{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 10px}
+.wRs .lb{align-self:center;font-size:11.5px;color:#8a95a7;font-weight:600;margin-right:2px}
+.wRs button{padding:7px 11px;min-height:38px;border-radius:20px;border:1px solid #e4e8f0;background:#fff;font-family:inherit;font-size:13px;font-weight:700;color:#8b96a8}
+.wRs button.on{background:#fde8e8;border-color:#f0b4b4;color:#b23b3b}
+.mrShareLb{font-size:13px;font-weight:700;color:#52647c;margin:14px 0 0}
+.mrModes{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:8px 0 0}
+.mrModes button{padding:10px 4px;min-height:46px;border-radius:9px;border:1px solid #e4e8f0;background:#fff;font-family:inherit;font-size:12.5px;font-weight:700;color:#6c7890;line-height:1.25}
+.mrModes button.on{background:#315bf5;border-color:#315bf5;color:#fff}
+.waitAdd{display:grid;grid-template-columns:1fr 1fr auto;gap:6px;margin:10px 0 4px}.waitAdd input{min-width:0}
+.waitAdd button{border:0;border-radius:9px;background:#ad691d;color:#fff;font-family:inherit;font-weight:800;font-size:14px;padding:0 14px;min-height:44px;white-space:nowrap}
+.wCard{border:1px solid #f1d7b3;background:#fffaf3;border-radius:12px;padding:10px 12px 2px;margin-bottom:10px}
+.wCard.bad{border-color:#f0b4b4;background:#fff7f7}.wCard.hl{outline:2px solid #ad691d;outline-offset:1px}
+.wTop{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center}.wTop b{font-size:16px}.wTop small{grid-column:1/-1;color:#727c8e;font-size:12px;line-height:1.5}
+.wTag{font-size:11px;font-weight:800;border-radius:20px;padding:3px 9px;background:#fff2e5;color:#ad691d}.wCard.bad .wTag{background:#fde8e8;color:#b23b3b}
+.wInfo{font-size:12.5px;color:#55627a;margin:4px 0 8px;word-break:break-all}
+.wMemo{min-height:52px!important;font-size:14px!important}
+.wCard .payBtns{padding:6px 0 8px;flex-wrap:wrap}
+.day.join{background:#1f6fb2;border-color:#1f6fb2;color:#fff;font-weight:900}.day.leave{background:#b23b3b;border-color:#b23b3b;color:#fff}
+.logItem .tp.towait,.oc .ev.towait{background:#ad691d}
 </style>
 </head>
 <body>
 
-<header><div class="headerInner"><div class="brandLine"><div class="wordmark"><span class="brandDot"></span>CHOI CEO <span style="font-weight:400;color:#9aa4b5">/ PEOPLE</span></div><span style="display:flex;align-items:center;gap:8px"><button type="button" class="devShare" onclick="exportData()">📲 다른 기기 공유</button><span class="workspaceTag">직원 관리 · v11.27-8</span><a class="helperLink" href="https://helperpay.vercel.app/" target="_blank" rel="noopener">🤝 헬퍼앱</a></span></div>
+<header><div class="headerInner"><div class="brandLine"><div class="wordmark"><span class="brandDot"></span>CHOI CEO <span style="font-weight:400;color:#9aa4b5">/ PEOPLE</span></div><span style="display:flex;align-items:center;gap:8px"><button type="button" class="devShare" onclick="exportData()">📲 다른 기기 공유</button><span class="workspaceTag">직원 관리 · v12.5-1</span><a class="helperLink" href="https://helperpay.vercel.app/" target="_blank" rel="noopener">🤝 헬퍼앱</a></span></div>
   <div class="title" id="hTitle">구로점 직원 리스트</div>
   <div class="sub">함께 일하는 사람들, 한눈에 관리하세요.</div>
 </div></header>
@@ -467,6 +492,7 @@ header{padding:24px 24px 26px;background:linear-gradient(120deg,#fff,#edf3ff)}
 <div id="callAlert"></div>
 <div class="dailyBar"><button class="call" onclick="openCalls()">📞 업체 호출 붙여넣기<small>이번 주 호출 저장</small></button><button onclick="openDaily()">🧾 일용직 오늘 등록<small>명단 붙여넣기 · 반/풀 체크</small></button><button onclick="openDailyMonth()">📅 일용직 입금·월별 리스트<small>일별 입금 · 월별 명단 · 수정</small></button><button class="pay" onclick="openPay()">💰 일용직 입금 기록<small>입금한 날짜와 명단</small></button></div>
 <button class="bkOpen" onclick="openMonthRecord()" style="margin-bottom:8px">📆 월별 인력 기록 (달마다 저장된 직원·일용직 전환 정보)</button>
+<button class="bkOpen" onclick="openWait()" style="margin-bottom:8px;color:#8a4b00;background:#fff8ee;border-color:#f1d7b3">⏳ 대기 명단 <b id="waitCntMain"></b> (입사 무효 · 다시 부를 사람 · 안 된 이유)</button>
 <button class="bkOpen" onclick="openBackup()">백업 · 다른 기기로 옮기기</button>
 <div id="peopleOverview"></div><div class="detailPane">
 
@@ -474,7 +500,7 @@ header{padding:24px 24px 26px;background:linear-gradient(120deg,#fff,#edf3ff)}
 <div class="dateBar" id="dateBar"></div>
 <div class="summary" id="summary"></div>
 <div id="filterBar"></div>
-<div class="toolRow two"><button onclick="openOffBoard()">휴무·근무 캘린더</button><button class="cfgBtn" onclick="openMonthRecord()">📆 월별 인력 기록</button><button class="cfgBtn" onclick="openMonthText()">📋 월별 직원 명단 (텍스트)</button><button class="cfgBtn" onclick="openCfg()">매장·파트 설정</button></div>
+<div class="toolRow two"><button onclick="openOffBoard()">휴무·근무 캘린더</button><button class="cfgBtn" onclick="openMonthRecord()">📆 월별 인력 기록</button><button class="cfgBtn" onclick="openWait(storeId)">⏳ 대기 명단</button><button class="cfgBtn" onclick="openMonthText()">📋 월별 직원 명단 (텍스트)</button><button class="cfgBtn" onclick="openCfg()">매장·파트 설정</button></div>
 <div class="listLabel"><h2>파트별 직원</h2><span>이름을 눌러 상세 정보 확인</span></div><div id="sections"></div>
 <details class="historyPanel"><summary>입·퇴사 · 일용직 전환 현황과 이력</summary><button class="bkOpen" style="margin:0 16px 12px;width:calc(100% - 32px)" onclick="openMonthRecord()">📆 월별 인력 기록 보기 (이름 · 주민번호 · 계좌 · 메모)</button><div class="monthBox" id="monthBox"></div><div class="logBox" id="logBox"></div></details>
 </div></main>
@@ -849,8 +875,25 @@ header{padding:24px 24px 26px;background:linear-gradient(120deg,#fff,#edf3ff)}
     <div class="calHead" style="margin-top:10px"><button onclick="mrMove(-1)">◀</button><b id="mrTtl"></b><button onclick="mrMove(1)">▶</button></div>
     <div class="cfgHint" id="mrInfo" style="margin:4px 0 8px"></div>
     <div class="dmSum" id="mrSum"></div>
+    <button class="bkOpen" style="margin:0 0 6px;color:#8a4b00;background:#fff8ee;border-color:#f1d7b3" onclick="openWait(mrStore)">⏳ 대기 명단 보기 <b id="mrWaitCnt"></b></button>
+    <div class="cfgHint" style="margin:0 0 6px">오른쪽 <b>⏳ 대기</b>를 누르면 대기 명단에 들어가요 (다시 누르면 빼기) · 들어간 사람은 안 된 이유를 바로 체크할 수 있어요</div>
     <div id="mrList"></div>
-    <div class="btnRow" style="margin-top:12px"><button class="bGray" onclick="document.getElementById('mrModal').classList.remove('show')">닫기</button><button class="bRed" onclick="shareText(mrText())">📤 이 달 명단 공유</button></div>
+    <div class="mrShareLb">📤 공유할 내용 <small style="font-weight:500;color:#8a95a7">— 위에서 고른 매장만 보내요</small></div>
+    <div class="mrModes" id="mrModes"></div>
+    <div class="btnRow" style="margin-top:12px"><button class="bGray" onclick="document.getElementById('mrModal').classList.remove('show')">닫기</button><button class="bRed" onclick="mrShare()">📤 이 달 명단 공유</button></div>
+  </div>
+</div>
+
+<!-- 대기 명단 -->
+<div class="modalOverlay" id="waitModal">
+  <div class="modalBox">
+    <h2>⏳ 대기 명단</h2>
+    <div class="taxStores" id="waitStores"></div>
+    <div class="cfgHint" style="margin:8px 0 0">입사 무효 처리한 사람, 월별 인력 기록에서 체크한 사람이 모여요 · 안 된 이유를 체크해 두세요</div>
+    <div class="waitAdd"><input type="text" id="waitName" placeholder="이름" autocomplete="off"><input type="tel" id="waitPhone" placeholder="연락처"><button type="button" id="waitAddBtn" onclick="waitAddManual()">+ 추가</button></div>
+    <div class="dmSum" id="waitSum"></div>
+    <div id="waitList"></div>
+    <div class="btnRow" style="margin-top:12px"><button class="bGray" onclick="document.getElementById('waitModal').classList.remove('show')">닫기</button><button class="bRed" onclick="waitShare()">📤 대기 명단 공유</button></div>
   </div>
 </div>
 
@@ -1089,6 +1132,12 @@ function monthSnapBuild(ym){
     if(seen.has(a.id) || !a.arcAt || localYm(a.arcAt)!==ym) return;
     const st = STORES.find(x=>a.arcFrom && a.arcFrom.startsWith(x.name + '점'));
     people.push(Object.assign(mPick(a), {store: st ? st.id : '', storeName: st ? st.name : '', secName: st ? a.arcFrom.slice(st.name.length + 1).trim() : (a.arcFrom||''), mStatus:'일용직 전환'}));
+    seen.add(a.id);
+  });
+  // 이 달에 입사 무효로 대기 명단에 간 사람
+  Object.values(allData.__wait||{}).forEach(w=>{
+    if(seen.has(w.id) || !w.snap || w.from!=='입사 무효' || localYm(w.addedAt || w.at)!==ym) return;
+    people.push(Object.assign(mPick(w.snap), {store:w.store, storeName:w.storeName, secName:w.secName, mStatus:'입사 무효'})); seen.add(w.id);
   });
   return {at:Date.now(), people};
 }
@@ -1133,7 +1182,7 @@ function logs(){
   }
   return allData.__log[storeId];
 }
-const LOG_NAME = {join:'입사', leave:'퇴사', todaily:'일용직 전환'}, LOG_SHORT = {join:'입', leave:'퇴', todaily:'일'};
+const LOG_NAME = {join:'입사', leave:'퇴사', todaily:'일용직 전환', towait:'입사 무효'}, LOG_SHORT = {join:'입', leave:'퇴', todaily:'일', towait:'무'};
 function logRrn(x){
   for(const st of STORES) for(const sec of st.sections){ const q = ((allData[st.id]||{})[sec.id]||[]).find(q=>q.id===x.staffId); if(q && q.rrn) return q.rrn; }
   if(x.rrn) return x.rrn;
@@ -1436,23 +1485,70 @@ function renderMonth(){
       <div class="monthCol dl"><h4>일용직 전환 ${dls.length}명</h4>${list(dls)}</div>
     </div>`;
 }
-let ioCur = null;
+let ioCur = null, ioMonth = '';
 function openIo(sec, i){
   ioCur = {sec, i};
-  const p = data[sec][i], nm = p.name || '이름 없는 직원', t = today();
+  const p = data[sec][i];
+  ioMonth = (p.joinDate || today()).slice(0,7);
+  renderIo();
+  document.getElementById('ioModal').classList.add('show');
+}
+function ioCalMove(n){ let [y,m] = ioMonth.split('-').map(Number); m += n; if(m<1){m=12;y--;} if(m>12){m=1;y++;} ioMonth = y+'-'+String(m).padStart(2,'0'); renderIo(); }
+/* 입사일 달력: 날짜를 누르면 그날 입사 · 입사일을 한 번 더 누르면 입사 무효 → 대기 명단 */
+function renderIo(){
+  if(!ioCur) return;
+  const p = data[ioCur.sec][ioCur.i], nm = p.name || '이름 없는 직원', t = today();
   document.getElementById('ioTitle').textContent = nm + ' · 입·퇴사';
-  let h = '';
-  h += p.joinDate
-    ? `<button class="ioBig undo" onclick="ioDo('join','')">입사 기록 지우기<small>현재: ${p.joinDate} 입사</small></button>`
-    : `<button class="ioBig join" onclick="ioDo('join','${t}')">✅ 입사 체크<small>오늘 ${t} 입사로 저장</small></button>`;
+  const [y,m] = ioMonth.split('-').map(Number), first = new Date(y, m-1, 1).getDay(), days = new Date(y, m, 0).getDate();
+  let h = `<div class="cal" style="margin-bottom:10px"><div class="calHead"><button onclick="ioCalMove(-1)">◀</button><b>${y}년 ${m}월 · 입사일</b><button onclick="ioCalMove(1)">▶</button></div><div class="calGrid">`;
+  h += ['일','월','화','수','목','금','토'].map((w,i)=>`<div class="wd ${i===0?'sun':(i===6?'sat':'')}">${w}</div>`).join('');
+  for(let i=0;i<first;i++) h += '<div></div>';
+  for(let d=1; d<=days; d++){
+    const ds = ioMonth + '-' + String(d).padStart(2,'0');
+    const cls = ds===p.joinDate ? 'join' : (ds===p.leaveDate ? 'leave' : '');
+    h += `<button class="day ${cls} ${ds===t?'today':''}" onclick="ioPickDay('${ds}')">${d}${ds===p.joinDate ? '<small>입사</small>' : (ds===p.leaveDate ? '<small>퇴사</small>' : '')}</button>`;
+  }
+  h += `</div><div class="calCount" style="color:#1f6fb2">` + (p.joinDate
+    ? `입사일 ${p.joinDate} · <span style="color:#ad691d">이 날짜를 한 번 더 누르면 입사 무효 → 대기 명단</span>`
+    : '날짜를 누르면 그날 입사로 저장돼요') + `</div></div>`;
+  if(p.joinDate){
+    h += `<button class="ioBig undo" onclick="ioDo('join','')">입사 기록 지우기<small>현재: ${p.joinDate} 입사 · 직원 명단에는 그대로 남아요</small></button>`;
+    h += `<button class="ioBig undo" style="color:#ad691d;border-color:#e0a24a;background:#fffaf2" onclick="ioVoid()">⏳ 입사 무효 → 대기 명단<small>직원 명단에서 빼고 대기 명단으로 · 안 된 이유 체크</small></button>`;
+  } else h += `<button class="ioBig join" onclick="ioDo('join','${t}')">✅ 오늘 입사 체크<small>오늘 ${t} 입사로 저장</small></button>`;
   h += p.leaveDate
     ? `<button class="ioBig undo" onclick="ioDo('leave','')">퇴사 기록 취소<small>현재: ${p.leaveDate} 퇴사</small></button>`
     : `<button class="ioBig leave" onclick="ioDo('leave','${t}')">🚪 퇴사 체크<small>오늘 ${t} 퇴사로 저장</small></button>`;
   document.getElementById('ioBody').innerHTML = h;
-  document.getElementById('ioModal').classList.add('show');
+}
+function ioPickDay(ds){
+  if(!ioCur) return;
+  const p = data[ioCur.sec][ioCur.i];
+  if(p.joinDate===ds){ ioVoid(); return; }
+  if(p.leaveDate && p.leaveDate < ds && !confirm(`퇴사일(${p.leaveDate})보다 늦은 날이에요. 입사일을 ${ds}로 바꾸면 퇴사 기록이 지워져요. 바꿀까요?`)) return;
+  ioDo('join', ds, true);
+}
+/* 입사 무효: 직원 명단에서 빼고 대기 명단으로 (자리는 같은 직급 빈 칸으로 남김) */
+function ioVoid(){
+  if(!ioCur) return;
+  const secObj = SECTIONS.find(x=>x.id===ioCur.sec), p = data[ioCur.sec][ioCur.i];
+  if(!p.name){ toast('이름이 없는 칸이에요 · 이름을 먼저 넣어 주세요'); return; }
+  if(!confirm(`${p.name} 입사${p.joinDate ? '(' + p.joinDate + ')' : ''}를 무효 처리할까요?\n\n직원 명단에서 빠지고 ⏳ 대기 명단으로 가요.\n왜 안 됐는지(태도·인성·연락두절·거짓말·재낌)는 다음 화면에서 체크하세요.\n\n잘못 눌렀으면 대기 명단의 "↩ 직원으로 복귀"나 ↶ 되돌리기로 살릴 수 있어요.`)) return;
+  snap(p.name + ' 입사 무효');
+  const st = STORES.find(x=>x.id===storeId), w = waitMake(p, storeId, secObj.name, '입사 무효');
+  w.voidDate = p.joinDate || ''; w.snap = JSON.parse(JSON.stringify(p));
+  const old = waitAll()[p.id]; if(old){ w.reasons = old.reasons || []; w.memo = old.memo || ''; w.addedAt = old.addedAt || w.addedAt; }
+  waitPut(w);
+  setLog(p, secObj.name, 'join', '');
+  setLog(p, secObj.name, 'towait', today());
+  allData.__del = allData.__del || {}; allData.__del[p.id] = Date.now();
+  data[ioCur.sec][ioCur.i] = blank(p.role);
+  lastAction = `${p.name} 입사 무효 → 대기`;
+  persist(); closeIo(); render();
+  openWait(storeId, w.id);
+  toast(`${p.name} 입사 무효 · ${st.name}점 대기 명단으로 옮겼어요`);
 }
 function closeIo(){ document.getElementById('ioModal').classList.remove('show'); ioCur = null; }
-function ioDo(type, date){
+function ioDo(type, date, keep){
   if(!ioCur) return;
   const secObj = SECTIONS.find(x=>x.id===ioCur.sec), p = data[ioCur.sec][ioCur.i], nm = p.name || '이름 없는 직원';
   if(type==='join'){ p.joinDate = date; if(date && p.leaveDate && p.leaveDate < date) p.leaveDate = ''; }
@@ -1460,8 +1556,8 @@ function ioDo(type, date){
   setLog(p, secObj.name, type, date); touch(p);
   const word = type==='join' ? '입사' : '퇴사';
   lastAction = date ? `${nm} ${word} ${fmtD(date)}` : `${nm} ${word} 기록 취소`;
-  if(persist()) toast(lastAction + ' 저장됨');
-  closeIo(); render();
+  if(persist()) toast(lastAction + ' 저장됨' + (keep && date ? ' · 같은 날짜를 한 번 더 누르면 입사 무효' : ''));
+  if(keep){ render(); renderIo(); } else { closeIo(); render(); }
 }
 /* ---------- 월별 직원 명단 (텍스트만) ---------- */
 let mtStore = '', mtMonth = '';
@@ -1698,8 +1794,12 @@ function renderSearch(){
   })));
   const arc = Object.values(arcAll()).filter(a=>!findLive(a.id) && ((a.name && a.name.includes(q)) || (a.phone && telHref(a.phone).includes(q.replace(/\D/g,'')||'@@')))).slice(0,10);
   const arcH = arc.map(a=>`<button onclick="openArchive('${a.id}')"><span class="st" style="background:#c06a00">일용</span><b>${esc(a.name)}</b><span class="sc">${esc(a.arcFrom||'')} · 직원 때 정보</span></button>`).join('');
-  if(arcH && !res.length){ box.innerHTML = '<div class="searchRes">' + arcH + '</div>'; return; }
-  box.innerHTML = res.length ? '<div class="searchRes">' + arcH + res.slice(0,20).map(x=>`<button onclick="goStaff('${x.st.id}','${x.sec.id}',${x.i})"><span class="st">${esc(x.st.name)}</span>${x.p.role?`<span class="role">${esc(x.p.role)}</span>`:''}<b>${esc(x.p.name||'이름 없음')}</b>${isLeft(x.p)?' <small style="color:#b23b3b">퇴사</small>':''}<span class="sc">${esc(x.sec.name)}</span></button>`).join('') + '</div>'
+  const qd = q.replace(/\D/g,'') || '@@';
+  const wH = Object.values(allData.__wait||{}).filter(w=>!findLive(w.id) && ((w.name && w.name.includes(q)) || (w.phone && telHref(w.phone).includes(qd)))).slice(0,10)
+    .map(w=>`<button onclick="openWait('','${w.id}')"><span class="st" style="background:#ad691d">대기</span><b>${esc(w.name)}</b><span class="sc">${esc(w.storeName ? w.storeName + '점' : '')} · ${(w.reasons||[]).length ? esc(w.reasons.join('·')) : '대기 명단'}</span></button>`).join('');
+  const extra = arcH + wH;
+  if(extra && !res.length){ box.innerHTML = '<div class="searchRes">' + extra + '</div>'; return; }
+  box.innerHTML = res.length ? '<div class="searchRes">' + extra + res.slice(0,20).map(x=>`<button onclick="goStaff('${x.st.id}','${x.sec.id}',${x.i})"><span class="st">${esc(x.st.name)}</span>${x.p.role?`<span class="role">${esc(x.p.role)}</span>`:''}<b>${esc(x.p.name||'이름 없음')}</b>${isLeft(x.p)?' <small style="color:#b23b3b">퇴사</small>':''}<span class="sc">${esc(x.sec.name)}</span></button>`).join('') + '</div>'
     : '<div class="searchRes"><button disabled style="color:#b0a794">찾는 직원이 없어요</button></div>';
 }
 function goStaff(st, sec, i){
@@ -2959,6 +3059,7 @@ function switchStore(id){
 }
 function render(){
   renderPeopleOverview(); try{ renderCallAlert(); }catch(e){}
+  { const wc = document.getElementById('waitCntMain'); if(wc){ const n = waitCount(''); wc.textContent = n ? n + '명' : ''; } }
   const st = STORES.find(x=>x.id===storeId);
   document.getElementById('hTitle').textContent = document.querySelector('.appMain').classList.contains('overviewMode') ? '매장과 직원, 한눈에' : st.name + '점 직원 리스트';
   document.getElementById('storeTabs').innerHTML = STORES.map(x=>`<button class="storeTab ${x.id===storeId?'on':''}" onclick="switchStore('${x.id}')">${esc(x.name)}</button>`).join('');
@@ -3034,6 +3135,7 @@ function findLive(id){ for(const st of STORES) for(const sec of st.sections){ co
 function openLogPerson(id, name){
   const f = findLive(id); if(f){ goStaff(f.st.id, f.sec.id, f.i); return; }
   const a = arcAll()[id] || arcByName(name); if(a){ openArchive(a.id); return; }
+  if((allData.__wait||{})[id]){ openWait('', id); return; }
   toast('보관된 정보가 없어요 (이 기능 전에 옮긴 사람이에요)');
 }
 let arcTxt = '';
@@ -3078,7 +3180,10 @@ function renderMonthRecord(){
   const [y,m] = mrMonth.split('-').map(Number), R = mrData();
   document.getElementById('mrStores').innerHTML = [['','전체']].concat(STORES.map(x=>[x.id, x.name])).map(([id,nm])=>`<button class="${id===mrStore?'on':''}" onclick="mrStore='${id}';renderMonthRecord()">${esc(nm)}</button>`).join('');
   document.getElementById('mrTtl').textContent = `${y}년 ${m}월`;
+  document.getElementById('mrModes').innerHTML = MR_MODES.map(([k,lb])=>`<button type="button" data-m="${k}" class="${k===mrMode?'on':''}" onclick="mrSetMode('${k}')">${lb}</button>`).join('');
+  const wn = waitCount(mrStore); document.getElementById('mrWaitCnt').textContent = wn ? wn + '명' : '';
   if(!R.snap){
+    window.__mrP = [];
     document.getElementById('mrInfo').textContent = '';
     document.getElementById('mrSum').innerHTML = '';
     document.getElementById('mrList').innerHTML = `<div class="dlEmpty">${m}월 기록이 없어요.<br>이 기능을 쓰기 전 달이에요. 이번 달부터 달마다 자동으로 저장돼요.</div>`;
@@ -3090,15 +3195,142 @@ function renderMonthRecord(){
   document.getElementById('mrSum').innerHTML = `<div><span>인원</span><b>${P.length}명</b></div><div><span>입사 · 퇴사</span><b>${cnt('입사')} · ${cnt('퇴사')}</b></div><div><span>일용직 전환</span><b>${cnt('일용직 전환')}명</b></div>`;
   window.__mrP = P;
   const groups = {}; P.forEach((p,k)=>{ const g = (p.storeName ? p.storeName + '점' : '매장 모름'); (groups[g] = groups[g] || []).push(k); });
-  document.getElementById('mrList').innerHTML = P.length ? Object.keys(groups).map(g=>`<div class="mrGrp">${esc(g)} (${groups[g].length}명)</div>` + groups[g].map(k=>{ const p = P[k];
-    return `<button class="mrP" onclick="mrOpen(${k})"><b>${esc(p.name)} <small style="display:inline;color:#8a95a7;font-weight:500">${esc(p.secName||'')}${p.role ? ' · ' + esc(p.role) : ''}</small></b><span class="mrTag t${(p.mStatus||'').replace(/\s/g,'')}">${esc(p.mStatus||'')}</span>
-      <small>${esc(p.rrn || '주민번호 없음')}${p.bank || p.acct ? ' · ' + esc([p.bank, p.acct].filter(Boolean).join(' ')) : ''}${p.phone ? ' · ' + esc(p.phone) : ''}${p.memo ? '<br>📝 ' + esc(p.memo.split('\n')[0].slice(0,40)) : ''}</small></button>`; }).join('')).join('')
+  const W = waitAll();
+  document.getElementById('mrList').innerHTML = P.length ? Object.keys(groups).map(g=>`<div class="mrGrp">${esc(g)} (${groups[g].length}명)</div>` + groups[g].map(k=>{ const p = P[k], w = W[p.id];
+    return `<div class="mrItem"><button class="mrP" onclick="mrOpen(${k})"><b>${esc(p.name)} <small style="display:inline;color:#8a95a7;font-weight:500">${esc(p.secName||'')}${p.role ? ' · ' + esc(p.role) : ''}</small></b><span class="mrTag t${(p.mStatus||'').replace(/\s/g,'')}">${esc(p.mStatus||'')}</span>
+      <small>${esc(p.rrn || '주민번호 없음')}${p.bank || p.acct ? ' · ' + esc([p.bank, p.acct].filter(Boolean).join(' ')) : ''}${p.phone ? ' · ' + esc(p.phone) : ''}${p.memo ? '<br>📝 ' + esc(p.memo.split('\n')[0].slice(0,40)) : ''}</small></button><button type="button" class="mrWait ${w?'on':''}" onclick="mrWaitToggle(${k})">⏳<br>${w ? '대기 ✓' : '대기'}</button></div>` + (w ? waitReasonChips(w) : ''); }).join('')).join('')
     : `<div class="dlEmpty">${m}월 기록된 사람이 없어요</div>`;
 }
 function mrOpen(k){ const p = (window.__mrP||[])[k]; if(p) showPersonInfo(p, mrMonth.slice(5).replace(/^0/,'') + '월 기록'); }
+/* 월별 인력 기록 공유: 전체 정보 · 이름만 · 등록증번호 · 계좌번호 (고른 매장만, 매장별로 묶음) */
+const MR_MODES = [['full','전체 정보'],['name','이름만'],['rrn','등록증번호'],['acct','계좌번호']];
+let mrMode = 'full'; try{ mrMode = localStorage.getItem('cwy_mr_mode') || 'full'; }catch(e){}
+function mrSetMode(k){ mrMode = k; try{ localStorage.setItem('cwy_mr_mode', k); }catch(e){} document.querySelectorAll('#mrModes button').forEach(b=>b.classList.toggle('on', b.dataset.m===k)); }
 function mrText(){
-  const [y,m] = mrMonth.split('-').map(Number), P = window.__mrP || [];
-  return `[${mrStore ? STORES.find(x=>x.id===mrStore).name + '점 ' : ''}${y}년 ${m}월 인력 기록]\n` + P.map((p,k)=>`${k+1}. ${p.storeName ? p.storeName + ' ' : ''}${p.name} (${p.mStatus}) ${p.rrn||'주민번호 없음'}${p.bank||p.acct ? ' · ' + [p.bank,p.acct].filter(Boolean).join(' ') : ''}${p.phone ? ' · ' + p.phone : ''}`).join('\n') + `\n합계 ${P.length}명`;
+  const [y,m] = mrMonth.split('-').map(Number), P = window.__mrP || [], lbl = (MR_MODES.find(x=>x[0]===mrMode) || MR_MODES[0])[1];
+  const groups = {}; P.forEach(p=>{ const g = p.storeName ? p.storeName + '점' : '매장 모름'; (groups[g] = groups[g] || []).push(p); });
+  const line = (p, k)=>{
+    const acct = [p.bank, p.acct].filter(Boolean).join(' ');
+    if(mrMode==='name') return `${k}. ${p.name}`;
+    if(mrMode==='rrn') return `${k}. ${p.name} ${p.rrn || '(등록번호 없음)'}`;
+    if(mrMode==='acct') return `${k}. ${p.name} ${acct || '(계좌 없음)'}`;
+    const tag = [[p.secName, p.role].filter(Boolean).join('·'), p.mStatus].filter(Boolean).join(' · ');
+    const a = [p.rrn || '등록번호 없음', acct, p.phone, p.joinDate ? '입사 ' + fmtYD(p.joinDate) : '', p.leaveDate && p.leaveDate.slice(0,7)===mrMonth ? '퇴사 ' + fmtD(p.leaveDate) : ''].filter(Boolean);
+    return `${k}. ${p.name}${tag ? ' (' + tag + ')' : ''}\n   ${a.join(' · ')}`;
+  };
+  const keys = Object.keys(groups), many = keys.length > 1 || !mrStore;
+  return `[${mrStore ? STORES.find(x=>x.id===mrStore).name + '점 ' : ''}${y}년 ${m}월 인력 기록 · ${lbl}]\n` +
+    keys.map(g=>(many ? `\n■ ${g} (${groups[g].length}명)\n` : '\n') + groups[g].map((p,k)=>line(p, k+1)).join('\n')).join('\n') + `\n\n합계 ${P.length}명`;
+}
+function mrShare(){ if(!(window.__mrP||[]).length){ toast('공유할 사람이 없어요'); return; } shareText(mrText()); }
+
+/* ---------- 대기 명단: 입사 무효 · 다시 부를 사람 · 안 된 이유 ----------
+   allData.__wait[id] = {id, name, store, storeName, secName, from, reasons[], memo, addedAt, at, snap(입사 무효 때 직원 카드 전체)} */
+const WAIT_REASONS = ['태도','인성','연락두절','거짓말','재낌'];
+const W_FIELDS = ['name','role','rrn','bank','acct','phone','visa','joinDate','leaveDate','permitFrom','permitExp','local','payType','wage','monthly','hours','ins','ins2','tax','daily'];
+function waitAll(){ allData.__wait = allData.__wait || {}; return allData.__wait; }
+function waitList(sid){ return Object.values(waitAll()).filter(w=>!sid || w.store===sid).sort((a,b)=>(b.addedAt||b.at||0) - (a.addedAt||a.at||0)); }
+function waitCount(sid){ return waitList(sid).length; }
+function waitMake(p, sid, secName, from){
+  const st = STORES.find(x=>x.id===sid), now = Date.now();
+  const w = {id: p.id || uid(), store: sid || '', storeName: st ? st.name : (p.storeName || ''), secName: secName || '', from, reasons: [], memo: '', staffMemo: p.memo || '', addedAt: now, at: now};
+  W_FIELDS.forEach(k=>{ if(p[k]!==undefined && p[k]!=='' && p[k]!==false) w[k] = p[k]; });
+  return w;
+}
+function waitPut(w){ w.at = Date.now(); waitAll()[w.id] = w; if(allData.__waitDel) delete allData.__waitDel[w.id]; }
+function waitDrop(id){ delete waitAll()[id]; allData.__waitDel = allData.__waitDel || {}; allData.__waitDel[id] = Date.now(); }
+function waitReasonChips(w){
+  return `<div class="wRs"><span class="lb">안 된 이유</span>${WAIT_REASONS.map(r=>`<button type="button" class="${(w.reasons||[]).includes(r)?'on':''}" onclick="waitReason('${w.id}','${r}')">${r}</button>`).join('')}</div>`;
+}
+function waitRefresh(){
+  if(document.getElementById('mrModal').classList.contains('show')) renderMonthRecord();
+  if(document.getElementById('waitModal').classList.contains('show')) renderWait();
+  const el = document.getElementById('waitCntMain'); if(el){ const n = waitCount(''); el.textContent = n ? n + '명' : ''; }
+}
+function waitReason(id, r){
+  const w = waitAll()[id]; if(!w) return;
+  w.reasons = w.reasons || []; const i = w.reasons.indexOf(r);
+  if(i >= 0) w.reasons.splice(i, 1); else w.reasons.push(r);
+  w.at = Date.now(); persist(); waitRefresh();
+}
+function waitMemo(id, v){ const w = waitAll()[id]; if(!w) return; w.memo = v; w.at = Date.now(); persist(); }
+function mrWaitToggle(k){
+  const p = (window.__mrP||[])[k]; if(!p) return;
+  const w = waitAll()[p.id];
+  if(w){
+    if(((w.reasons||[]).length || w.memo) && !confirm(`${p.name}을(를) 대기 명단에서 뺄까요?\n체크한 이유·메모도 함께 지워져요.`)) return;
+    waitDrop(p.id); persist(); waitRefresh(); toast(p.name + ' 대기 명단에서 뺐어요'); return;
+  }
+  waitPut(waitMake(p, p.store, p.secName, Number(mrMonth.slice(5)) + '월 인력 기록'));
+  persist(); waitRefresh(); toast(p.name + ' 대기 명단에 넣었어요 · 안 된 이유를 바로 체크할 수 있어요');
+}
+let waitStore = '', waitFocus = '';
+function openWait(sid, focus){
+  waitStore = sid || ''; waitFocus = focus || '';
+  renderWait(); document.getElementById('waitModal').classList.add('show');
+  if(focus) setTimeout(()=>{ const el = document.getElementById('w_' + focus); if(el) el.scrollIntoView({block:'center', behavior:'smooth'}); }, 250);
+}
+function renderWait(){
+  document.getElementById('waitStores').innerHTML = [['','전체']].concat(STORES.map(x=>[x.id, x.name])).map(([id,nm])=>{ const n = waitCount(id); return `<button class="${id===waitStore?'on':''}" onclick="waitStore='${id}';waitFocus='';renderWait()">${esc(nm)}${n ? ' ' + n : ''}</button>`; }).join('');
+  const L = waitList(waitStore), bad = L.filter(w=>(w.reasons||[]).length).length;
+  document.getElementById('waitAddBtn').textContent = '+ ' + (STORES.find(x=>x.id===(waitStore || storeId)) || {name:''}).name + '점에 추가';
+  document.getElementById('waitSum').innerHTML = `<div><span>대기 명단</span><b>${L.length}명</b></div><div><span>⏳ 대기</span><b>${L.length - bad}명</b></div><div><span>❌ 안 된 이유 체크</span><b>${bad}명</b></div>`;
+  document.getElementById('waitList').innerHTML = L.length ? L.map(w=>{
+    const live = findLive(w.id), isBad = (w.reasons||[]).length, tel = telHref(w.phone);
+    const sub = [w.storeName ? w.storeName + '점' + (w.secName ? ' ' + w.secName : '') : '', w.role, w.from, w.voidDate ? '입사일 ' + w.voidDate + ' 무효' : '', '넣은 날 ' + fmtD(ymdOf(new Date(w.addedAt || w.at)))].filter(Boolean).join(' · ');
+    const info = [w.rrn, [w.bank, w.acct].filter(Boolean).join(' '), w.phone].filter(Boolean).join(' · ');
+    return `<div class="wCard ${isBad?'bad':''} ${w.id===waitFocus?'hl':''}" id="w_${w.id}">
+      <div class="wTop"><b>${esc(w.name || '이름 없음')}</b><span class="wTag">${isBad ? '❌ ' + esc(w.reasons.join('·')) : '⏳ 대기'}</span><small>${esc(sub)}${live ? ' · <b style="color:#168364">직원 명단에도 있음</b>' : ''}</small></div>
+      ${info ? `<div class="wInfo">${esc(info)}</div>` : ''}
+      ${waitReasonChips(w)}
+      <textarea class="wMemo" placeholder="메모 — 왜 안 됐는지, 다시 불러도 되는지 등" onchange="waitMemo('${w.id}',this.value)">${esc(w.memo || '')}</textarea>
+      <div class="payBtns">${tel ? `<button onclick="location.href='tel:${tel}'">📞 전화</button>` : ''}<button onclick="waitInfo('${w.id}')">🗂 정보</button>${w.snap && !live ? `<button onclick="waitRestore('${w.id}')">↩ 직원으로 복귀</button>` : ''}<button class="del" onclick="waitDel('${w.id}')">빼기</button></div>
+    </div>`;
+  }).join('') : `<div class="dlEmpty">대기 명단이 비어 있어요.<br>입·퇴 버튼 달력에서 입사일을 한 번 더 누르거나(입사 무효),<br>월별 인력 기록에서 ⏳ 대기를 누르면 여기에 들어와요.</div>`;
+}
+function waitAddManual(){
+  const nEl = document.getElementById('waitName'), pEl = document.getElementById('waitPhone');
+  const name = dlNorm(nEl.value), phone = pEl.value.trim();
+  if(!name){ toast('이름을 넣어 주세요'); nEl.focus(); return; }
+  const sid = waitStore || storeId, w = waitMake({name, phone}, sid, '', '직접 추가');
+  waitPut(w); persist(); nEl.value = ''; pEl.value = '';
+  waitFocus = w.id; waitRefresh();
+  toast(`${stName(sid)}점 대기 명단에 ${name} 추가`);
+}
+function waitDel(id){
+  const w = waitAll()[id]; if(!w) return;
+  if(!confirm(`${w.name}을(를) 대기 명단에서 뺄까요?` + ((w.reasons||[]).length || w.memo ? '\n체크한 이유·메모도 함께 지워져요.' : '') + (w.snap && !findLive(id) ? '\n\n⚠ 입사 무효로 온 사람이라, 빼면 직원 정보가 남지 않아요 (↶ 되돌리기로는 살릴 수 있어요).' : ''))) return;
+  snap(w.name + ' 대기 명단에서 빼기');
+  waitDrop(id); persist(); waitRefresh(); toast(w.name + ' 대기 명단에서 뺐어요');
+}
+function waitInfo(id){
+  const w = waitAll()[id]; if(!w) return;
+  showPersonInfo(Object.assign({}, w.snap || {}, w, {memo: (w.snap && w.snap.memo) || w.staffMemo || '', mStatus: (w.reasons||[]).length ? '안 됨 (' + w.reasons.join(', ') + ')' : '대기'}), '대기 명단');
+}
+/* 입사 무효로 온 사람을 원래 매장·파트로 되돌림 */
+function waitRestore(id){
+  const w = waitAll()[id]; if(!w || !w.snap) return;
+  if(findLive(id)){ toast('이미 직원 명단에 있어요'); return; }
+  const st = STORES.find(x=>x.id===w.store); if(!st){ toast('원래 매장을 찾지 못했어요'); return; }
+  const sec = st.sections.find(x=>x.name===w.secName) || st.sections[0];
+  if(!confirm(`${w.name}을(를) ${st.name}점 ${sec.name} 직원 명단으로 되돌릴까요?` + (w.voidDate ? `\n입사일 ${w.voidDate}도 다시 살려요.` : ''))) return;
+  snap(w.name + ' 직원으로 복귀');
+  const p = JSON.parse(JSON.stringify(w.snap)); touch(p);
+  if(allData.__del) delete allData.__del[id];
+  const arr = allData[st.id][sec.id] = allData[st.id][sec.id] || [];
+  let k = arr.findIndex(q=>isEmptyStaff(q) && (q.role||'')===(p.role||''));
+  if(k < 0) k = arr.findIndex(q=>isEmptyStaff(q) && !q.role);
+  if(k >= 0) arr[k] = p; else arr.push(p);
+  allData.__log = allData.__log || {};
+  const LL = allData.__log[st.id] = (allData.__log[st.id] || []).filter(x=>!(x.staffId===id && x.type==='towait'));
+  if(p.joinDate && !LL.some(x=>x.staffId===id && x.type==='join')) LL.push({staffId:id, name:p.name, rrn:p.rrn||'', sec:sec.name, type:'join', date:p.joinDate, at:Date.now()});
+  waitDrop(id); persist(); render(); waitRefresh();
+  toast(`${w.name} ${st.name}점 ${sec.name}으로 복귀했어요`);
+}
+function waitShare(){
+  const L = waitList(waitStore);
+  if(!L.length){ toast('대기 명단이 비어 있어요'); return; }
+  shareText(`[${waitStore ? stName(waitStore) + '점 ' : ''}대기 명단]\n` + L.map((w,k)=>`${k+1}. ${w.name}${!waitStore && w.storeName ? ' (' + w.storeName + ')' : ''}${w.phone ? ' · ' + w.phone : ''} — ${(w.reasons||[]).length ? '안 됨: ' + w.reasons.join(', ') : '대기'}${w.memo ? '\n   ' + w.memo.replace(/\n+/g, ' ') : ''}`).join('\n') + `\n\n합계 ${L.length}명`);
 }
 function setFilter(f){ listFilter = (listFilter===f ? '' : f); render(); window.scrollTo({top: document.getElementById('sections').offsetTop - 70, behavior:'smooth'}); }
 function addStaff(sec, kind){
@@ -3552,6 +3784,12 @@ function mergeData(mine, theirs){
   });
   out.__archive = Object.assign({}, mine.__archive||{});
   Object.entries(theirs.__archive||{}).forEach(([k,v])=>{ const o = out.__archive[k]; if(!o || (v.arcAt||0) > (o.arcAt||0)) out.__archive[k] = v; });
+  // 대기 명단: 사람마다 더 최근에 고친 쪽 · 뺀 기록(시각)이 더 나중이면 뺌
+  out.__waitDel = Object.assign({}, mine.__waitDel||{});
+  Object.entries(theirs.__waitDel||{}).forEach(([k,v])=>{ if(!out.__waitDel[k] || v > out.__waitDel[k]) out.__waitDel[k] = v; });
+  out.__wait = {};
+  [mine.__wait||{}, theirs.__wait||{}].forEach(W=>Object.values(W).forEach(w=>{ if(!w || !w.id) return; const o = out.__wait[w.id]; if(!o || (w.at||0) > (o.at||0)) out.__wait[w.id] = JSON.parse(JSON.stringify(w)); }));
+  Object.keys(out.__wait).forEach(id=>{ const d = out.__waitDel[id]; if(d && d >= (out.__wait[id].at||0)) delete out.__wait[id]; });
   // 받은 파일에 있는데 이 기기에서 지워진 직원 중, 일용직 명단에 같은 이름이 있으면 = 일용직으로 넘어간 사람 → 보관함에
   const dlNames = new Set(Object.keys(out.__dlp||{}).map(nameKey));
   const rescue = (src)=>Object.keys(src||{}).forEach(sid=>{ if(sid.startsWith('__')) return; Object.values(src[sid]||{}).forEach(arr=>Array.isArray(arr) && arr.forEach(p=>{
@@ -3812,7 +4050,7 @@ async function docClearAll(){ try{ const db = await docDb(); await new Promise(r
 function docsOf(id){ return docsCache[id] || {}; }
 function docLive(v){ return v && v.d && !v.del; }
 function docCount(id){ return Object.values(docsOf(id)).filter(docLive).length; }
-function liveIds(){ const S = new Set(); STORES.forEach(st=>st.sections.forEach(sec=>(allData[st.id][sec.id]||[]).forEach(p=>S.add(p.id)))); Object.keys(allData.__archive||{}).forEach(id=>S.add(id)); return S; }
+function liveIds(){ const S = new Set(); STORES.forEach(st=>st.sections.forEach(sec=>(allData[st.id][sec.id]||[]).forEach(p=>S.add(p.id)))); Object.keys(allData.__archive||{}).forEach(id=>S.add(id)); Object.keys(allData.__wait||{}).forEach(id=>S.add(id)); return S; }
 function docsAllCount(){ const L = liveIds(); return Object.keys(docsCache).filter(id=>L.has(id)).reduce((a,id)=>a+docCount(id), 0); }
 function docsExport(){ const L = liveIds(), o = {}; Object.keys(docsCache).forEach(id=>{ if(L.has(id) && Object.keys(docsCache[id]).length) o[id] = docsCache[id]; }); return o; }
 function docsMergeObj(a, b, idMap){
