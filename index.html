@@ -3627,13 +3627,63 @@ showSaved();
 
 /* ================= 공유 보내기 / 받기 (서버 없이 파일로) ================= */
 const FILE_TAG = 'cwy-staff-list';
+/* ---------- 직원 매치맵(휴무·배치 맵) 기록도 백업·공유 파일에 함께 ----------
+   매치맵의 배치·근무 등록·포지션·알바/파출 이름·메모·업무량·고정휴무 + 휴무표 사진까지 넣어서
+   다른 폰·컴퓨터에서 불러오면 매치맵도 똑같이 보이게 함 (화면 보기 설정만 기기마다 따로) */
+var MAP_SKIP = {'choi-view-v1':1};
+var mapPhotoCache = {};
+function mapLsExport(){ const o = {}; try{ for(let i=0;i<localStorage.length;i++){ const k = localStorage.key(i); if(k && k.indexOf('choi-')===0 && !MAP_SKIP[k]) o[k] = localStorage.getItem(k); } }catch(e){} return o; }
+function mapPhotoDb(){ return new Promise((res, rej)=>{ const r = indexedDB.open('choi-calendar-photos', 1); r.onupgradeneeded = ()=>r.result.createObjectStore('photos'); r.onsuccess = ()=>res(r.result); r.onerror = ()=>rej(r.error); }); }
+function mapBlobToData(b){ return new Promise(res=>{ const fr = new FileReader(); fr.onload = ()=>res(fr.result); fr.onerror = ()=>res(''); fr.readAsDataURL(b); }); }
+async function mapPhotoRefresh(){
+  try{
+    const db = await mapPhotoDb();
+    const all = await new Promise((res, rej)=>{ const tx = db.transaction('photos'), os = tx.objectStore('photos'), rk = os.getAllKeys(), rv = os.getAll(); tx.oncomplete = ()=>{ const o = {}; rk.result.forEach((k,i)=>o[k] = rv.result[i]); res(o); }; tx.onerror = ()=>rej(tx.error); });
+    db.close();
+    const out = {};
+    for(const [k,b] of Object.entries(all)){ if(typeof k==='string' && k.split('|').length===3 && k.indexOf('thumb|')!==0 && b instanceof Blob){ const d = await mapBlobToData(b); if(d) out[k] = d; } }
+    mapPhotoCache = out;
+  }catch(e){}
+}
+function mapExport(){ return {ls: mapLsExport(), photos: mapPhotoCache, at: Date.now()}; }
+function mapCount(m){ try{ return Object.keys(JSON.parse((m && m.ls ? m.ls['choi-chess-v1'] : localStorage.getItem('choi-chess-v1')) || '{}')).length; }catch(e){ return 0; } }
+async function mapImport(m, mode){
+  if(!m || typeof m!=='object' || !m.ls || typeof m.ls!=='object') return {n:0, ph:0};
+  if(mode==='replace'){ try{ const del = []; for(let i=0;i<localStorage.length;i++){ const k = localStorage.key(i); if(k && k.indexOf('choi-')===0 && !MAP_SKIP[k]) del.push(k); } del.forEach(k=>localStorage.removeItem(k)); }catch(e){} }
+  let n = 0;
+  for(const [k, v] of Object.entries(m.ls)){
+    if(k.indexOf('choi-')!==0 || MAP_SKIP[k] || typeof v!=='string') continue;
+    let out = v;
+    if(mode!=='replace'){
+      try{
+        const a = JSON.parse(localStorage.getItem(k) || 'null'), b = JSON.parse(v);
+        if(Array.isArray(a) && Array.isArray(b)){ const mp = new Map(); a.forEach((x,i)=>mp.set(x && x.id ? x.id : 'a'+i, x)); b.forEach((x,i)=>mp.set(x && x.id ? x.id : 'b'+i, x)); out = JSON.stringify([...mp.values()]); }
+        else if(a && b && typeof a==='object' && typeof b==='object' && !Array.isArray(a) && !Array.isArray(b)){ out = JSON.stringify(Object.assign({}, a, b)); }
+      }catch(e){}
+    }
+    try{ localStorage.setItem(k, out); n++; }catch(e){}
+  }
+  let ph = 0;
+  try{
+    const db = await mapPhotoDb();
+    if(mode==='replace') await new Promise(res=>{ const tx = db.transaction('photos','readwrite'); tx.objectStore('photos').clear(); tx.oncomplete = res; tx.onerror = res; });
+    for(const [k, d] of Object.entries(m.photos || {})){
+      if(typeof d!=='string' || d.indexOf('data:image/')!==0 || k.split('|').length!==3) continue;
+      try{ const b = await (await fetch(d)).blob(); await new Promise(res=>{ const tx = db.transaction('photos','readwrite'); tx.objectStore('photos').put(b, k); tx.objectStore('photos').put(b, 'thumb|' + k); tx.oncomplete = res; tx.onerror = res; }); ph++; }catch(e){}
+    }
+    db.close();
+  }catch(e){}
+  return {n, ph};
+}
+mapPhotoRefresh();
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) mapPhotoRefresh(); });
 function stamp(){ const d=new Date(); return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'_'+String(d.getHours()).padStart(2,'0')+String(d.getMinutes()).padStart(2,'0'); }
 async function exportData(){
-  persist();
+  persist(); await mapPhotoRefresh();
   const nDocs = (typeof docsAllCount==='function') ? docsAllCount() : 0;
   const hasRrn = nDocs > 0 || STORES.some(st=>st.sections.some(sec=>(allData[st.id][sec.id]||[]).some(p=>p.rrn)));
   const withRrn = hasRrn ? confirm('보내는 파일에 주민등록번호' + (nDocs ? '와 등록증·워킹퍼밋 사진 ' + nDocs + '장' : '') + '도 넣을까요?\n\n[확인] 넣기\n[취소] 주민번호' + (nDocs ? '·사진' : '') + '만 빼고 보내기') : false;
-  const payload = {app:FILE_TAG, ver:2, exportedAt:Date.now(), data:allData};
+  const payload = {app:FILE_TAG, ver:2, exportedAt:Date.now(), data:allData, map:mapExport()};
   if(withRrn && nDocs) payload.docs = docsExport();
   delete payload.data.__att;
   let text = JSON.stringify(payload);
@@ -3664,7 +3714,7 @@ function bkStats(){
 function openBackup(){
   const sEl = document.getElementById('bkSent'); if(sEl){ sEl.style.display = 'none'; sEl.innerHTML = ''; }
   const S = bkStats(); let sent = 0; try{ sent = Number(localStorage.getItem('cwy_staff_sent_at'))||0; }catch(e){}
-  document.getElementById('bkInfo').innerHTML = `직원 <b>${S.staff}명</b> · 일용직 기록 <b>${S.dl}건</b> · 서류 사진 <b>${S.docs}장</b> · 매장 ${STORES.length}곳<br><small>마지막 백업: ${sent ? new Date(sent).toLocaleString('ko-KR') : '없음'}</small>`;
+  document.getElementById('bkInfo').innerHTML = `직원 <b>${S.staff}명</b> · 일용직 기록 <b>${S.dl}건</b> · 서류 사진 <b>${S.docs}장</b> · 매치맵 배치 <b>${mapCount()}건</b> · 매장 ${STORES.length}곳<br><small>마지막 백업: ${sent ? new Date(sent).toLocaleString('ko-KR') : '없음'}</small>`;
   try{ document.getElementById('bkMail').value = localStorage.getItem(BK_MAIL_KEY) || ''; }catch(e){}
   renderSafe();
   document.getElementById('bkModal').classList.add('show');
@@ -3672,7 +3722,7 @@ function openBackup(){
 function saveBkMail(){ try{ localStorage.setItem(BK_MAIL_KEY, document.getElementById('bkMail').value.trim()); }catch(e){} }
 function backupFile(){
   persist();
-  const payload = {app:FILE_TAG, ver:2, kind:'full-backup', exportedAt:Date.now(), data:JSON.parse(JSON.stringify(allData))};
+  const payload = {app:FILE_TAG, ver:2, kind:'full-backup', exportedAt:Date.now(), data:JSON.parse(JSON.stringify(allData)), map:mapExport()};
   delete payload.data.__att;
   if(typeof docsExport==='function') payload.docs = docsExport();
   // 안드로이드 공유창은 .json 파일을 메일 앱에 넘기지 못해서 .txt(text/plain)로 만듦 — 불러오기는 그대로 됨
@@ -3691,7 +3741,7 @@ function bkDownload(file){
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href), 3000);
 }
 async function mailBackup(){
-  saveBkMail();
+  saveBkMail(); await mapPhotoRefresh();
   const to = document.getElementById('bkMail').value.trim(), file = backupFile(), M = bkMailText(file);
   // 폰: 공유 창에서 Gmail·네이버 메일 앱을 고르면 백업 파일이 첨부된 채로 열림
   try{
@@ -3714,7 +3764,7 @@ function bkShowSent(file, shared){
        <div class="bkMailBtns"><a href="https://mail.naver.com/" target="_blank" rel="noopener">네이버 메일 열기</a><a href="${gmail}" target="_blank" rel="noopener">Gmail 쓰기</a><a href="${mailto}">기본 메일 앱</a></div>`;
   document.getElementById('bkSent').style.display = 'block';
 }
-async function downloadBackup(){ const f = backupFile(); if(await saveFile(f, {ask:true})) markSent(); }
+async function downloadBackup(){ await mapPhotoRefresh(); const f = backupFile(); if(await saveFile(f, {ask:true})) markSent(); }
 function markSent(){
   try{ localStorage.setItem('cwy_staff_sent_at', String(Date.now())); }catch(e){}
   showShareNote(); renderBackup();
@@ -3739,7 +3789,7 @@ function renderBackup(){
 }
 /* 폰 백업 저장: 전체 백업 파일을 공유 창으로 (안 되면 다운로드 폴더에) */
 async function mobileBackupSave(){
-  const file = backupFile();
+  await mapPhotoRefresh(); const file = backupFile();
   try{
     if(navigator.canShare && navigator.canShare({files:[file]})){
       await navigator.share({files:[file], title:file.name, text:'직원관리 전체 백업 파일입니다. 앱에서 파일 불러오기로 열어 주세요.'});
@@ -3777,7 +3827,7 @@ function readImportFile(f){
     const one = obj.kind==='staff';
     let who = '';
     if(one){ Object.keys(obj.data).forEach(k=>{ if(k.startsWith('__')) return; Object.values(obj.data[k]||{}).forEach(arr=>Array.isArray(arr) && arr.forEach(q=>{ if(q.name) who = q.name; })); }); }
-    document.getElementById('impWhen').textContent = new Date(obj.exportedAt).toLocaleString('ko-KR') + ' 에 보낸 파일' + (one ? ' · 직원 1명(' + who + ')' : '') + (nD ? ' · 서류 사진 ' + nD + '장' : '');
+    document.getElementById('impWhen').textContent = new Date(obj.exportedAt).toLocaleString('ko-KR') + ' 에 보낸 파일' + (one ? ' · 직원 1명(' + who + ')' : '') + (nD ? ' · 서류 사진 ' + nD + '장' : '') + (obj.map ? ' · 매치맵 배치 ' + mapCount(obj.map) + '건' + (Object.keys(obj.map.photos||{}).length ? '·사진 ' + Object.keys(obj.map.photos).length + '장' : '') : ' · (매치맵 기록 없는 예전 파일)');
     document.querySelector('#impModal .ioBig.leave').style.display = one ? 'none' : '';
     document.getElementById('impModal').classList.add('show');
   };
@@ -3960,7 +4010,9 @@ async function doImport(mode){
   try{
     if(typeof docsImport==='function'){ await docsReady; (absorbList||[]).forEach(([a,b])=>docsAbsorb(a, b)); nDoc = await docsImport(obj.docs || {}, mode, idMap); await new Promise(r=>setTimeout(r, 300)); }
   }catch(e){}
-  alert(msg + (nDoc ? '\n\n서류 사진 ' + nDoc + '장 받음' : ''));
+  let mr = {n:0, ph:0};
+  try{ if(obj.map && obj.kind!=='staff') mr = await mapImport(obj.map, mode); }catch(e){}
+  alert(msg + (nDoc ? '\n\n서류 사진 ' + nDoc + '장 받음' : '') + (obj.map && obj.kind!=='staff' ? '\n\n직원 매치맵(휴무·배치)도 ' + (mode==='replace' ? '받은 내용으로 바꿨어요' : '합쳤어요') + (mr.ph ? ' · 사진 ' + mr.ph + '장' : '') : ''));
   location.reload();
 }
 showShareNote();
@@ -3995,7 +4047,7 @@ function safeAfterSave(){
   clearTimeout(safeT);
   safeT = setTimeout(()=>{ let s = ''; try{ s = localStorage.getItem(KEY) || ''; }catch(e){} if(s) idbSet('data', {at:Date.now(), s}); folderSave(false).then(()=>monthEndFolderSave()); }, 1200);
 }
-function backupPayload(){ const payload = {app:FILE_TAG, ver:2, kind:'full-backup', exportedAt:Date.now(), data:JSON.parse(JSON.stringify(allData))}; delete payload.data.__att; if(typeof docsExport==='function') payload.docs = docsExport(); return JSON.stringify(payload); }
+function backupPayload(){ const payload = {app:FILE_TAG, ver:2, kind:'full-backup', exportedAt:Date.now(), data:JSON.parse(JSON.stringify(allData)), map:mapExport()}; delete payload.data.__att; if(typeof docsExport==='function') payload.docs = docsExport(); return JSON.stringify(payload); }
 /* 되돌리기: 빼기·이동·수정·불러오기 바로 전 상태를 하나 보관 */
 function snap(label){ try{ localStorage.setItem(UNDO_KEY, JSON.stringify({at:Date.now(), label, data:allData})); }catch(e){ try{ localStorage.removeItem(UNDO_KEY); }catch(_){} } }
 function undoInfo(){ try{ const u = JSON.parse(localStorage.getItem(UNDO_KEY) || 'null'); return u && u.data ? u : null; }catch(e){ return null; } }
@@ -5022,6 +5074,7 @@ function closeOffApp(fromPop){
   const ov = document.getElementById('offAppOverlay'); if(!ov.classList.contains('show')) return;
   ov.classList.remove('show'); document.body.style.overflow = '';
   document.getElementById('offAppFrame').srcdoc = '';
+  mapPhotoRefresh().then(()=>{ if(typeof safeAfterSave==='function') safeAfterSave(); });
   if(!fromPop && history.state && history.state.offApp){ try{ history.back(); }catch(e){} }
   render();
 }
