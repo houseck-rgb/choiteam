@@ -499,7 +499,7 @@ header{padding:24px 24px 26px;background:linear-gradient(120deg,#fff,#edf3ff)}
 <div class="shareNote" id="shareNote"></div>
 <input type="file" id="importFile" accept=".txt,.json,text/plain,application/json,*/*" style="display:none" onchange="importData(this)">
 <div id="searchRes"></div>
-<div class="quickHeading">자주 쓰는 업무</div><button type="button" class="offOpenBig" onclick="openOffApp()">🗓 직원 휴무 · 배치 맵<small>휴무 · 대체 · 포지션 · 그날 일용직까지 한 화면에서 — 여기서 바꾼 휴무는 직원 리스트에 바로 저장돼요</small></button><div id="backupArea"></div><div id="doneArea"></div>
+<div class="quickHeading">자주 쓰는 업무</div><button type="button" class="offOpenBig" onclick="openOffApp()">🗓 직원 휴무 · 배치 맵<small>휴무 · 대체 · 포지션 · 그날 일용직까지 한 화면에서 — 여기서 바꾼 휴무는 직원 리스트에 바로 저장돼요</small></button><div id="hcWarn"></div><div id="backupArea"></div><div id="doneArea"></div>
 <div id="alertArea"></div>
 <div id="callAlert"></div>
 <div class="dailyBar"><button class="call" onclick="openCalls()">📞 업체 호출 붙여넣기<small>이번 주 호출 저장</small></button><button onclick="openDaily()">🧾 일용직 오늘 등록<small>명단 붙여넣기 · 반/풀 체크</small></button><button onclick="openDailyMonth()">📅 일용직 입금·월별 리스트<small>일별 입금 · 월별 명단 · 수정</small></button><button class="pay" onclick="openPay()">💰 일용직 입금 기록<small>입금한 날짜와 명단</small></button></div>
@@ -3702,6 +3702,7 @@ async function exportData(){
   const withRrn = hasRrn ? confirm('보내는 파일에 주민등록번호' + (nDocs ? '와 등록증·워킹퍼밋 사진 ' + nDocs + '장' : '') + '도 넣을까요?\n\n[확인] 넣기\n[취소] 주민번호' + (nDocs ? '·사진' : '') + '만 빼고 보내기') : false;
   const payload = {app:FILE_TAG, ver:2, exportedAt:Date.now(), data:allData, map:mapExport()};
   if(withRrn && nDocs) payload.docs = docsExport();
+  if(withRrn && typeof depImgExport==='function') payload.depImg = depImgExport();
   delete payload.data.__att;
   let text = JSON.stringify(payload);
   if(hasRrn && !withRrn){
@@ -3742,6 +3743,8 @@ function backupFile(){
   const payload = {app:FILE_TAG, ver:2, kind:'full-backup', exportedAt:Date.now(), data:JSON.parse(JSON.stringify(allData)), map:mapExport()};
   delete payload.data.__att;
   if(typeof docsExport==='function') payload.docs = docsExport();
+  if(typeof depImgExport==='function') payload.depImg = depImgExport();
+  if(typeof lsExtraExport==='function') payload.ls = lsExtraExport();
   // 안드로이드 공유창은 .json 파일을 메일 앱에 넘기지 못해서 .txt(text/plain)로 만듦 — 불러오기는 그대로 됨
   const name = FOLDER_NAME + '_백업_' + stamp() + '.txt';
   return new File([JSON.stringify(payload)], name, {type:'text/plain'});
@@ -4027,9 +4030,11 @@ async function doImport(mode){
   try{
     if(typeof docsImport==='function'){ await docsReady; (absorbList||[]).forEach(([a,b])=>docsAbsorb(a, b)); nDoc = await docsImport(obj.docs || {}, mode, idMap); await new Promise(r=>setTimeout(r, 300)); }
   }catch(e){}
-  let mr = {n:0, ph:0};
+  let mr = {n:0, ph:0}, nDep = 0;
   try{ if(obj.map && obj.kind!=='staff') mr = await mapImport(obj.map, mode); }catch(e){}
-  alert(msg + (nDoc ? '\n\n서류 사진 ' + nDoc + '장 받음' : '') + (obj.map && obj.kind!=='staff' ? '\n\n직원 매치맵(휴무·배치)도 ' + (mode==='replace' ? '받은 내용으로 바꿨어요' : '합쳤어요') + (mr.ph ? ' · 사진 ' + mr.ph + '장' : '') : ''));
+  try{ if(obj.depImg && typeof depImgImport==='function') nDep = await depImgImport(obj.depImg); }catch(e){}
+  try{ if(obj.ls && typeof lsExtraImport==='function') lsExtraImport(obj.ls); }catch(e){}
+  alert(msg + (nDoc ? '\n\n서류 사진 ' + nDoc + '장 받음' : '') + (nDep ? '\n입금 캡쳐 사진 ' + nDep + '장 받음' : '') + (obj.map && obj.kind!=='staff' ? '\n\n직원 매치맵(휴무·배치)도 ' + (mode==='replace' ? '받은 내용으로 바꿨어요' : '합쳤어요') + (mr.ph ? ' · 사진 ' + mr.ph + '장' : '') : ''));
   location.reload();
 }
 showShareNote();
@@ -5216,6 +5221,65 @@ window.depMoveDate=function(nd){
   depCur.ds=nd;persist();depFillDet();
   if(typeof toast==='function')toast(dlDayName(nd)+'(으)로 옮겼어요'+moved);
 };
+})();
+</script>
+
+<script>
+/* ===== 폰 바꿀 때 빠짐없이: 입금 캡쳐 사진 + 기타 설정도 백업에 넣기 ===== */
+(function(){
+let depImgCache={};
+function b2d(b){return new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r('');f.readAsDataURL(b)})}
+async function depImgAll(){try{const db=await depDb();return await new Promise(res=>{const out={},r=db.transaction('img').objectStore('img').openCursor();r.onsuccess=()=>{const c=r.result;if(c){out[c.key]=c.value;c.continue()}else res(out)};r.onerror=()=>res(out)})}catch(e){return{}}}
+function liveDepIds(){const S=new Set();Object.values(allData.__dep||{}).forEach(D=>Object.values(D||{}).forEach(d=>(d.list||[]).forEach(x=>S.add(x.id))));return S}
+window.depImgRefresh=async function(){const all=await depImgAll(),L=liveDepIds(),o={};for(const [k,b] of Object.entries(all)){if(!L.has(k)||!(b instanceof Blob))continue;const d=await b2d(b);if(d)o[k]=d}depImgCache=o;const c=document.getElementById('bkCheck');if(c&&window.bkCheckText)c.textContent='📦 '+bkCheckText();return o};
+window.depImgExport=function(){return depImgCache};
+window.depImgCount=function(){return Object.keys(depImgCache).length};
+window.depImgImport=async function(obj){let n=0;const have=await depImgAll();for(const [id,d] of Object.entries(obj||{})){if(typeof d!=='string'||!d.startsWith('data:image/'))continue;if(have[id]){n++;continue}try{const b=await (await fetch(d)).blob();if(await depImgPut(id,b))n++}catch(e){}}return n};
+const LS_EXTRA=['cwy_dep_alba','cwy_staff_backup_mail','cwy_staff_store'];
+window.lsExtraExport=function(){const o={};LS_EXTRA.forEach(k=>{try{const v=localStorage.getItem(k);if(v!=null)o[k]=v}catch(e){}});return o};
+window.lsExtraImport=function(o){Object.entries(o||{}).forEach(([k,v])=>{if(LS_EXTRA.includes(k)&&typeof v==='string'){try{if(localStorage.getItem(k)==null||k==='cwy_dep_alba')localStorage.setItem(k,v)}catch(e){}}})};
+/* 백업을 만들기 전에 늘 부르는 함수에 입금 사진 읽기를 붙임 */
+if(typeof mapPhotoRefresh==='function'){const mr=mapPhotoRefresh;window.mapPhotoRefresh=mapPhotoRefresh=async function(){await mr.apply(this,arguments);await depImgRefresh()}}
+/* 백업 화면에 무엇이 들어가는지 숫자로 보여주기 */
+window.bkCheckText=function(){const S=bkStats();let map=0;try{map=Object.keys(mapPhotoCache||{}).length}catch(e){}return `백업에 들어가는 것 — 직원 ${S.staff}명 · 일용직 기록 ${S.dl}건 · 서류·보건증 사진 ${S.docs}장 · 입금 캡쳐 사진 ${depImgCount()}장 · 휴무표·배치 사진 ${map}장`};
+async function showCheck(){await mapPhotoRefresh();const el=document.getElementById('backupArea');if(!el)return;let c=document.getElementById('bkCheck');if(!c){c=document.createElement('div');c.id='bkCheck';c.style.cssText='font-size:12px;color:#33507a;font-weight:700;margin:6px 2px 0;line-height:1.5';el.appendChild(c)}c.textContent='📦 '+bkCheckText()}
+if(typeof renderBackup==='function'){const rb=renderBackup;window.renderBackup=renderBackup=function(){rb.apply(this,arguments);setTimeout(showCheck,50)}}
+setTimeout(showCheck,1500);
+})();
+</script>
+
+<style>
+#hcWarn .hcw{margin:8px 0;padding:10px 12px;border-radius:12px;background:#fff4f2;border:1.5px solid #f3b4b4}
+#hcWarn .hcw.soonOnly{background:#fff8ec;border-color:#f1d7b3}
+#hcWarn .hcwT{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:900;font-size:14px;color:#b42318}
+#hcWarn .hcw.soonOnly .hcwT{color:#b45309}
+#hcWarn .hcwT button{border:0;background:none;color:#8a6;font-size:12px;font-weight:800;color:#7a7f8c}
+#hcWarn .hcwL{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#hcWarn .hcwL button{border:1px solid #e4c2bd;background:#fff;border-radius:999px;padding:6px 10px;font-family:inherit;font-size:13px;font-weight:800;color:#2b2f38}
+#hcWarn .hcwL button b{margin-left:4px;font-size:11.5px}
+#hcWarn .hcwL button.exp b{color:#c62828}#hcWarn .hcwL button.soon b{color:#b45309}
+</style>
+<script>
+/* ===== 보건증 만료 경고: 만료됐거나 30일 안에 끝나는 직원 ===== */
+(function(){
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function list(){const out=[];if(typeof hcInfo!=='function')return out;
+  STORES.forEach(st=>st.sections.forEach(sec=>(allData[st.id][sec.id]||[]).forEach((p,i)=>{if(!p.name||(typeof isLeft==='function'&&isLeft(p))||!p.healthExp)return;const h=hcInfo(p);if(h.k==='exp'||h.k==='soon'){const d=Math.round((new Date(p.healthExp+'T00:00:00')-new Date(ymd(new Date())+'T00:00:00'))/864e5);out.push({st,sec,i,p,k:h.k,d})}})));
+  return out.sort((a,b)=>a.d-b.d)}
+let open=false;
+window.renderHcWarn=function(){const el=document.getElementById('hcWarn');if(!el)return;const L=list();
+  if(!L.length){el.innerHTML='';return}
+  const nExp=L.filter(x=>x.k==='exp').length,nSoon=L.length-nExp,show=open?L:L.slice(0,6);
+  el.innerHTML=`<div class="hcw${nExp?'':' soonOnly'}"><div class="hcwT"><span>🩺 보건증 ${nExp?'만료 '+nExp+'명':''}${nExp&&nSoon?' · ':''}${nSoon?'30일 안에 만료 '+nSoon+'명':''}</span>${L.length>6?`<button type="button" onclick="hcWarnToggle()">${open?'접기':'모두 보기 '+L.length+'명'}</button>`:''}</div>
+  <div class="hcwL">${show.map(x=>`<button type="button" class="${x.k}" onclick="hcWarnOpen('${x.st.id}','${x.sec.id}',${x.i})">${x.st.name} ${String(x.p.name).replace(/[<>&"]/g,'')}<b>${x.d<0?'만료 '+(-x.d)+'일 지남':'D-'+x.d}</b></button>`).join('')}</div></div>`};
+window.hcWarnToggle=function(){open=!open;renderHcWarn()};
+window.hcWarnOpen=function(st,sec,i){try{switchStore(st)}catch(e){}setTimeout(()=>{try{openMemo(sec,i)}catch(e){}},60)};
+/* 하루 한 번 알림 */
+function dailyToast(){const L=list(),k='cwy_hc_warn_day',t=ymd(new Date());if(!L.length)return;try{if(localStorage.getItem(k)===t)return;localStorage.setItem(k,t)}catch(e){}const nExp=L.filter(x=>x.k==='exp').length;if(typeof toast==='function')toast('🩺 보건증 '+(nExp?'만료 '+nExp+'명':'')+(nExp&&L.length>nExp?' · ':'')+(L.length>nExp?'곧 만료 '+(L.length-nExp)+'명':'')+' — 위 경고를 눌러 확인하세요')}
+if(typeof renderBackup==='function'){const rb=renderBackup;window.renderBackup=renderBackup=function(){rb.apply(this,arguments);renderHcWarn()}}
+if(typeof saveMemo==='function'){const sm=saveMemo;window.saveMemo=saveMemo=function(){const r=sm.apply(this,arguments);renderHcWarn();return r}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')renderHcWarn()});
+setTimeout(()=>{renderHcWarn();dailyToast()},900);
 })();
 </script>
 </body>
