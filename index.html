@@ -817,6 +817,7 @@ header{padding:24px 24px 26px;background:linear-gradient(120deg,#fff,#edf3ff)}
 <div class="modalOverlay" id="depDetModal">
   <div class="modalBox">
     <h2 id="depDetT"></h2>
+    <div class="depDateRow"><span>날짜</span><button type="button" onclick="depShiftDate(-1)">◀ 하루 전</button><input type="date" id="depDate" onchange="depMoveDate(this.value)"><button type="button" onclick="depShiftDate(1)">하루 뒤 ▶</button></div>
     <div class="depImgBox" id="depImgBox"></div>
     <div class="field" style="margin-top:12px"><label>금액 (누르면 그날 단가로)</label><div class="payChips" id="depQuick"><button type="button" data-t="half" onclick="depQuick('half')">반타임</button><button type="button" data-t="full" onclick="depQuick('full')">풀타임</button></div></div>
     <div class="field twoCol"><div><label>금액 (원)</label><input type="number" id="depAmt" inputmode="numeric" placeholder="금액" oninput="depSetAmt(this)" onchange="depSaveCur()"></div><div><label>헬퍼 이름</label><input type="text" id="depName" list="daNames" autocomplete="off" placeholder="이름" onchange="depSetName(this)"></div></div>
@@ -4706,6 +4707,7 @@ function depFillDet(){
   else box.innerHTML = `<div class="none">${x.kind==='alba' ? '🙋 알바로 대처<br><b style="color:#fff;font-size:18px">' + (esc(x.name) || '이름 미입력') + '</b><br><button type="button" onclick="document.getElementById(\'depFile1\').click()">📷 사진 올리기 (선택)</button>' : (depIsPh(x) ? '📌 미리 지정한 호출 자리예요' : '사진이 삭제됐어요 · 기록만 남아 있어요') + '<br><button type="button" onclick="document.getElementById(\'depFile1\').click()">📷 입금 사진 올리기</button>'}</div>`;
   document.querySelectorAll('#depQuick [data-t]').forEach(b=>{ const v = dlRate(b.dataset.t, prem); b.textContent = `${DL_NAME[b.dataset.t]} ${won(v)}`; b.classList.toggle('on', Number(x.amount)===v); });
   document.getElementById('depAmt').value = x.amount || '';
+  { const di = document.getElementById('depDate'); if(di) di.value = ds; }
   document.getElementById('depName').value = x.name || '';
   document.getElementById('depMemo').value = x.memo || '';
   document.getElementById('daNames').innerHTML = Object.keys(dlBook()).sort().map(n=>`<option value="${esc(n)}">`).join('');
@@ -5186,6 +5188,34 @@ window.renderHc=function(){const p=curStaff(),el=$id('mHcDoc');if(!p||!el)return
   :`<button type="button" class="docSlot" onclick="docPick('health')"><span class="pl">📷</span><span class="lb">보건증 사진</span><small>찍기 · 사진첩에서 고르기</small></button>`;
   if(docLive(v)&&hcSt!=='yes'){hcSt='yes';chips();updHc()}};
 if(typeof renderDocs==='function'){const rd=renderDocs;window.renderDocs=renderDocs=function(){rd.apply(this,arguments);renderHc()}}
+})();
+</script>
+
+<style>
+.depDateRow{display:flex;align-items:center;gap:6px;margin:-4px 0 10px;flex-wrap:wrap}
+.depDateRow span{font-size:13px;font-weight:800;color:#5b6475}
+.depDateRow input{flex:1 1 140px;min-width:0;padding:9px 10px;border:1.5px solid #c9d3e3;border-radius:10px;font-family:inherit;font-size:15px;font-weight:800}
+.depDateRow button{border:1px solid #c9d3e3;background:#f4f7fc;border-radius:10px;padding:9px 10px;font-family:inherit;font-size:13px;font-weight:800;color:#2a3a55;white-space:nowrap}
+</style>
+<script>
+/* 입금 캡쳐 날짜 바꾸기 — 건을 다른 날로 옮겨요 (그날 단가·일용직 명단도 함께) */
+(function(){
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+window.depShiftDate=function(n){if(!depCur)return;const d=new Date(depCur.ds+'T12:00:00');d.setDate(d.getDate()+n);depMoveDate(ymd(d))};
+window.depMoveDate=function(nd){
+  if(!depCur||!nd||nd===depCur.ds)return;
+  const {x,sid,ds}=depCur,from=depDay(sid,ds,false);if(!from)return;
+  const oldPrem=dlPrem(sid,ds),newPrem=dlPrem(sid,nd);
+  /* 그날 단가 그대로였으면 새 날짜 단가로 맞춤 (주말·공휴일 단가 다름) */
+  const t=dlTypeFromAmt(Number(x.amount));if(t&&Number(x.amount)===dlRate(t,oldPrem))x.amount=String(dlRate(t,newPrem));
+  from.list=from.list.filter(y=>y.id!==x.id);from.at=Date.now();
+  const to=depDay(sid,nd,true);to.list.push(x);to.at=Date.now();
+  /* 이미 처리 완료라 일용직 명단에 들어간 사람이면 명단도 같이 옮김 */
+  let moved='';
+  if(x.status==='done'&&x.name){const a=dlDay(sid,ds,false);if(a&&a.list){const i=a.list.findIndex(y=>dlNorm(y.name)===dlNorm(x.name));if(i>=0){const y=a.list.splice(i,1)[0];a.at=Date.now();const b=dlDay(sid,nd,true);if(!b.list.some(z=>dlNorm(z.name)===dlNorm(y.name))){if(y.auto&&y.type)y.amt=dlRate(y.type,newPrem);b.list.push(y);b.at=Date.now()}moved=' · 일용직 명단도 옮김'}}}
+  depCur.ds=nd;persist();depFillDet();
+  if(typeof toast==='function')toast(dlDayName(nd)+'(으)로 옮겼어요'+moved);
+};
 })();
 </script>
 </body>
