@@ -499,7 +499,7 @@ header{padding:24px 24px 26px;background:linear-gradient(120deg,#fff,#edf3ff)}
 <div class="shareNote" id="shareNote"></div>
 <input type="file" id="importFile" accept=".txt,.json,text/plain,application/json,*/*" style="display:none" onchange="importData(this)">
 <div id="searchRes"></div>
-<div class="quickHeading">자주 쓰는 업무</div><button type="button" class="offOpenBig" onclick="openOffApp()">🗓 직원 휴무 · 배치 맵<small>휴무 · 대체 · 포지션 · 그날 일용직까지 한 화면에서 — 여기서 바꾼 휴무는 직원 리스트에 바로 저장돼요</small></button><div id="backupArea"></div>
+<div class="quickHeading">자주 쓰는 업무</div><button type="button" class="offOpenBig" onclick="openOffApp()">🗓 직원 휴무 · 배치 맵<small>휴무 · 대체 · 포지션 · 그날 일용직까지 한 화면에서 — 여기서 바꾼 휴무는 직원 리스트에 바로 저장돼요</small></button><div id="backupArea"></div><div id="doneArea"></div>
 <div id="alertArea"></div>
 <div id="callAlert"></div>
 <div class="dailyBar"><button class="call" onclick="openCalls()">📞 업체 호출 붙여넣기<small>이번 주 호출 저장</small></button><button onclick="openDaily()">🧾 일용직 오늘 등록<small>명단 붙여넣기 · 반/풀 체크</small></button><button onclick="openDailyMonth()">📅 일용직 입금·월별 리스트<small>일별 입금 · 월별 명단 · 수정</small></button><button class="pay" onclick="openPay()">💰 일용직 입금 기록<small>입금한 날짜와 명단</small></button></div>
@@ -575,6 +575,19 @@ header{padding:24px 24px 26px;background:linear-gradient(120deg,#fff,#edf3ff)}
       <label style="margin-top:8px">워킹퍼밋 만료일</label>
       <input type="date" id="mPermitExp" onchange="updDday()">
       <div class="dday" id="mDday"></div>
+    </div>
+    <div class="field" id="hcField">
+      <label>🩺 보건증</label>
+      <div class="permitChips" id="mHcSt">
+        <button type="button" data-v="no" onclick="setHcSt('no')">🔴 없음</button>
+        <button type="button" data-v="yes" onclick="setHcSt('yes')">✅ 있음</button>
+      </div>
+      <div class="hcDates">
+        <div><label>검진일</label><input type="date" id="mHcFrom" onchange="hcAutoExp()"></div>
+        <div><label>만료일 (말일)</label><input type="date" id="mHcExp" onchange="updHc()"></div>
+      </div>
+      <div class="dday" id="mHcDday"></div>
+      <div class="docGrid hcGrid" id="mHcDoc"></div>
     </div>
     <div class="field">
       <label>🪪 등록증 · 워킹퍼밋 사진 <small style="font-weight:500;color:#8a95a7">— 글씨가 보이게 선명하게, 용량은 작게 저장돼요</small></label>
@@ -988,7 +1001,7 @@ function renderPeopleOverview(){
  const sub=document.createElement('span');sub.textContent='이름을 누르면 상세 정보';intro.append(sub);area.append(intro);
  const metrics=document.createElement('div');metrics.className='overviewMetrics';
  const named=STORES.flatMap(st=>st.sections.flatMap(sec=>allData[st.id][sec.id]||[])).filter(p=>p.name&&!isLeft(p));
- metrics.innerHTML='<div class="metric"><span>전체 직원</span><strong>'+total+'</strong><small>명</small></div><div class="metric"><span>오늘 휴무</span><strong>'+named.filter(isOffToday).length+'</strong><small>명</small></div><div class="metric"><span>출근 체크</span><strong>'+named.filter(isIn).length+'</strong><small>명</small></div>';area.append(metrics);
+ metrics.innerHTML='<div class="metric"><span>전체 직원</span><strong>'+total+'</strong><small>명</small></div><div class="metric"><span>오늘 휴무</span><strong>'+named.filter(isOffToday).length+'</strong><small>명</small></div><div class="metric"><span>출근 체크</span><strong>'+named.filter(isIn).length+'</strong><small>명</small></div>'+(typeof hcInfo==='function'?'<div class="metric hcMetric"><span>보건증 없음·만료</span><strong>'+named.filter(p=>['none','exp'].includes(hcInfo(p).k)).length+'</strong><small>명</small></div>':'');area.append(metrics);
  const grid=document.createElement('div');grid.className='peopleGrid';area.append(grid);
  STORES.forEach(st=>{
   const card=document.createElement('section');card.className='peopleCard';
@@ -1005,13 +1018,14 @@ function renderPeopleOverview(){
     if(p.role){const role=document.createElement('span');role.className='personRole';role.textContent=p.role;button.append(role);}
     const nm=document.createElement('span');nm.className='personName'+(!p.name?' blank':'')+(permitNotReady(p)?' noPermit':'');nm.textContent=p.name||'미등록';button.append(nm);
     if((allData.__wait||{})[p.id]){const wt=document.createElement('span');wt.className='tag wait';wt.textContent='대기';button.append(wt);}
+    if(typeof hcInfo==='function'){const h=hcInfo(p);if(h.k!=='ok'){const ht=document.createElement('span');ht.className='hcTag '+h.k;ht.textContent=h.short;ht.title=h.long;button.append(ht);}}
     button.onclick=()=>{switchStore(st.id);openMemo(sec.id,i);};part.append(button);
    });
    if(!part.querySelector('button')){const none=document.createElement('div');none.className='emptyPart';none.textContent='등록된 직원 없음';part.append(none);}card.append(part);
   });
   const foot=document.createElement('button');foot.className='peopleCardFoot';foot.textContent='상세 관리 →';foot.onclick=()=>openStorePeople(st.id);card.append(foot);grid.append(card);
  });
- const hint=document.createElement('p');hint.className='overviewHint';hint.innerHTML='● 초록: 출근 · 보라: 오늘 휴무 · 회색: 출근 미체크 또는 미등록<br><b style="color:#e07000">주황 이름</b>: 2대보험인데 워킹퍼밋이 안 적힘';area.append(hint);
+ const hint=document.createElement('p');hint.className='overviewHint';hint.innerHTML='● 초록: 출근 · 보라: 오늘 휴무 · 회색: 출근 미체크 또는 미등록<br><b style="color:#e07000">주황 이름</b>: 2대보험인데 워킹퍼밋이 안 적힘<br><b style="color:#c62828">보건증 없음 · 만료</b> / <b style="color:#b45309">보건증 D-30 이내</b>: 이름을 눌러 보건증 칸에서 사진·만료일을 넣으세요';area.append(hint);
 }
 
 const KEY = 'cwy_staff_all_v1';
@@ -3485,6 +3499,7 @@ function openMemo(sec, i){
   document.getElementById('mVisa').value = p.visa || '';
   document.getElementById('mPermitExp').value = p.permitExp || '';
   document.getElementById('mPermitFrom').value = p.permitFrom || '';
+  if(typeof hcLoad==='function') hcLoad(p);
   document.getElementById('mWage').value = p.wage || '';
   document.getElementById('mHours').value = p.hours || '';
   document.getElementById('mDayHours').value = p.dayHours || '';
@@ -3521,6 +3536,7 @@ function saveMemo(){
   p.visa = document.getElementById('mVisa').value.trim().toUpperCase();
   p.permitExp = document.getElementById('mPermitExp').value;
   p.permitFrom = document.getElementById('mPermitFrom').value;
+  if(typeof hcSave==='function') hcSave(p);
   p.local = (mPermitSt==='local'); p.permit = (mPermitSt==='yes');
   p.wage = document.getElementById('mWage').value;
   p.hours = document.getElementById('mHours').value.trim();
@@ -4215,7 +4231,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
 <script>
 /* ================= 등록증 · 워킹퍼밋 사진 / 같은 이름 합치기 / 저장 위치 고르기 ================= */
 const DOC_SLOTS = [['idFront','등록증 앞'],['idBack','등록증 뒤'],['permit1','워킹퍼밋'],['permit2','워킹퍼밋 2장째']];
-const DOC_LABEL = Object.fromEntries(DOC_SLOTS);
+const DOC_LABEL = Object.fromEntries(DOC_SLOTS); DOC_LABEL.health = '보건증';
 let docsCache = {};          // 직원 id → {slot: {at, d(dataURL), size, w, h} 또는 {at, del:true}}
 let docSlotPick = '';
 function docDb(){ return new Promise((res, rej)=>{ const r = indexedDB.open('cwy_staff_docs', 1); r.onupgradeneeded = ()=>r.result.createObjectStore('docs'); r.onsuccess = ()=>res(r.result); r.onerror = ()=>rej(r.error); }); }
@@ -4354,7 +4370,7 @@ function dataUrlBlob(d){ const [h, b] = d.split(','), m = (h.match(/data:([^;]+)
 function docFiles(only){
   const p = curStaff(); if(!p) return [];
   const D = docsOf(p.id);
-  return DOC_SLOTS.filter(([k])=>docLive(D[k]) && (!only || only===k)).map(([k, lb])=>new File([dataUrlBlob(D[k].d)], `${safeName(p.name)}_${lb.replace(/\s+/g,'')}.jpg`, {type:'image/jpeg'}));
+  return [...DOC_SLOTS,['health','보건증']].filter(([k])=>docLive(D[k]) && (!only || only===k)).map(([k, lb])=>new File([dataUrlBlob(D[k].d)], `${safeName(p.name)}_${lb.replace(/\s+/g,'')}.jpg`, {type:'image/jpeg'}));
 }
 async function shareOrSave(files, title){
   try{ if(IS_MOBILE && navigator.canShare && navigator.canShare({files})){ await navigator.share({files, title}); return; } }
@@ -5079,6 +5095,98 @@ function closeOffApp(fromPop){
   render();
 }
 window.addEventListener('popstate', ()=>closeOffApp(true));
+</script>
+
+<style>
+.doneBox{margin:8px 0;padding:8px 10px;border-radius:12px;background:#f3fbf6;border:1px solid #bfe3cc}
+.doneHead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:900;color:#1d6b3f;font-size:12.5px;margin-bottom:6px}
+.doneHead small{font-weight:700;color:#4c7a5e;font-size:12.5px}
+.doneGrid{display:grid;gap:4px}
+.doneBtn{border:1.5px solid #c9d6ce;background:#fff;border-radius:9px;min-height:34px;padding:2px 1px;font-family:inherit;font-size:clamp(11px,3.1vw,13px);white-space:nowrap;overflow:hidden;font-weight:900;color:#2b3a33;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer}
+.doneBtn small{font-size:10px;font-weight:700;color:#8a9a90}
+.doneBtn.on{background:#1f8a4c;border-color:#1f8a4c;color:#fff}
+.doneBtn.on small{color:#d9f3e3}
+.doneAll{margin-top:5px;text-align:center;font-weight:900;color:#1f8a4c;font-size:11.5px}
+.doneLeft{margin-top:5px;text-align:center;font-weight:800;color:#b45309;font-size:11.5px}
+</style>
+<script>
+/* 매장별 오늘 입금 완료 체크 — 날짜가 바뀌면 자동으로 다시 비어요 */
+(function(){
+const DONE_KEY='cwy_daily_done_v1';
+const dayKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function load(){try{const v=JSON.parse(localStorage.getItem(DONE_KEY));if(v&&v.date===dayKey())return v}catch(e){}return{date:dayKey(),done:{}}}
+function save(v){try{localStorage.setItem(DONE_KEY,JSON.stringify(v))}catch(e){}}
+const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+const e=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let shown='';
+function renderDone(){
+  const el=document.getElementById('doneArea');if(!el||typeof STORES==='undefined'||!STORES.length)return;
+  const v=load(),d=new Date(),wd='일월화수목금토'[d.getDay()];
+  const n=STORES.filter(st=>v.done[st.id]).length,all=STORES.length;
+  const left=STORES.filter(st=>!v.done[st.id]).map(st=>st.name);
+  el.innerHTML=`<div class="doneBox"><div class="doneHead"><span>✅ 오늘 입금 체크 · ${d.getMonth()+1}/${d.getDate()} (${wd})</span><small>${n===all?'🎉 전 매장 완료':n+'/'+all+' 완료'}</small></div>
+  <div class="doneGrid" style="grid-template-columns:repeat(${all},minmax(0,1fr))">${STORES.map(st=>{const t=v.done[st.id];return`<button type="button" class="doneBtn${t?' on':''}" data-done="${e(st.id)}">${t?'✓ ':''}${e(st.name)}${t?'<small>'+hm(t)+'</small>':''}</button>`}).join('')}</div>
+  </div>`;
+  shown=v.date;
+}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-done]');if(!b)return;
+  const v=load(),id=b.dataset.done;
+  if(v.done[id]){delete v.done[id];if(typeof toast==='function')toast('완료를 취소했어요')}
+  else{v.done[id]=Date.now();if(navigator.vibrate)navigator.vibrate(30);if(typeof toast==='function')toast('완료 체크했어요')}
+  save(v);renderDone()});
+/* 자정이 지나면 자동으로 비우기 */
+setInterval(()=>{if(shown&&shown!==dayKey())renderDone()},30000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')renderDone()});
+if(typeof renderBackup==='function'){const rb=renderBackup;window.renderBackup=renderBackup=function(){rb.apply(this,arguments);renderDone()}}
+window.renderDone=renderDone;
+setTimeout(renderDone,0);setTimeout(renderDone,800);
+})();
+</script>
+
+<style>
+.hcDates{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.hcDates label{margin-top:0}
+.hcGrid{grid-template-columns:minmax(0,220px)!important;margin-top:8px}
+.hcTag{display:inline-block;margin-left:4px;font-size:10.5px;font-weight:900;border-radius:6px;padding:1px 5px;vertical-align:middle;white-space:nowrap}
+.hcTag.none,.hcTag.exp{background:#fde8e8;color:#c62828;border:1px solid #f3b4b4}
+.hcTag.soon{background:#fff4e0;color:#b45309;border:1px solid #f1d7b3}
+.hcMetric strong{color:#c62828}
+#mHcSt button[data-v="no"].on,#mHcSt button[data-v="no"].active{background:#fde8e8;border-color:#e57373;color:#c62828}
+</style>
+<script>
+/* ===== 보건증: 사진 · 검진일 · 만료일(말일) · 있음/없음 ===== */
+(function(){
+const $id=x=>document.getElementById(x);
+let hcSt='no';
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>ymd(new Date());
+function daysLeft(exp){const a=new Date(today()+'T00:00:00'),b=new Date(exp+'T00:00:00');return Math.round((b-a)/864e5)}
+function hasPhoto(p){try{return docLive(docsOf(p.id).health)}catch(e){return false}}
+/* k: ok | soon | exp | none */
+window.hcInfo=function(p){
+  const exp=p.healthExp||'',has=p.healthSt==='yes'||hasPhoto(p)||!!exp;
+  if(exp){const d=daysLeft(exp);
+    if(d<0)return{k:'exp',short:'보건증 만료',long:'보건증이 '+exp+'에 만료됐어요'};
+    if(d<=30)return{k:'soon',short:'보건증 D-'+d,long:'보건증 만료 '+exp+' ('+d+'일 남음)'};
+    return{k:'ok',short:'',long:'보건증 만료 '+exp};}
+  if(has)return{k:'ok',short:'',long:'보건증 있음'};
+  return{k:'none',short:'보건증 없음',long:'보건증이 등록되지 않았어요'};
+};
+function chips(){document.querySelectorAll('#mHcSt [data-v]').forEach(b=>{const on=b.dataset.v===hcSt;b.classList.toggle('on',on);b.classList.toggle('active',on);b.classList.toggle('sel',on)})}
+window.setHcSt=function(v){hcSt=v;chips();updHc()};
+window.hcAutoExp=function(){const f=$id('mHcFrom').value;if(f&&!$id('mHcExp').value){const d=new Date(f+'T00:00:00');d.setFullYear(d.getFullYear()+1);d.setDate(d.getDate()-1);$id('mHcExp').value=ymd(d)}if(f)setHcSt('yes');else updHc()};
+window.updHc=function(){const exp=$id('mHcExp').value,el=$id('mHcDday');if(!el)return;
+  if(exp&&hcSt!=='yes'){hcSt='yes';chips()}
+  if(!exp){el.textContent=hcSt==='yes'?'✅ 있음 처리됨 · 만료일을 넣으면 30일 전부터 알려 드려요':'🔴 보건증 없음 — 사진을 올리거나 "있음"을 누르세요';el.style.color=hcSt==='yes'?'#1f8a4c':'#c62828';return}
+  const d=daysLeft(exp);el.textContent=d<0?'⛔ 만료됨 ('+(-d)+'일 지남) — 새 보건증이 필요해요':d<=30?'⚠️ 만료 '+d+'일 남음':'✅ 만료까지 '+d+'일';el.style.color=d<0?'#c62828':d<=30?'#b45309':'#1f8a4c'};
+window.hcLoad=function(p){hcSt=(p.healthSt==='yes'||hasPhoto(p)||p.healthExp)?'yes':'no';$id('mHcFrom').value=p.healthFrom||'';$id('mHcExp').value=p.healthExp||'';chips();updHc();renderHc()};
+window.hcSave=function(p){p.healthSt=hcSt;p.healthFrom=$id('mHcFrom').value;p.healthExp=$id('mHcExp').value};
+window.renderHc=function(){const p=curStaff(),el=$id('mHcDoc');if(!p||!el)return;const v=docsOf(p.id).health;
+  el.innerHTML=docLive(v)?`<div class="docSlot has"><img src="${v.d}" alt="보건증" onclick="docView('health')"><span class="lb">보건증 <small>${kb(v.size||0)}</small></span><div class="docAct"><button type="button" onclick="docPick('health')">다시 찍기</button><button type="button" class="del" onclick="docDel('health')">삭제</button></div></div>`
+  :`<button type="button" class="docSlot" onclick="docPick('health')"><span class="pl">📷</span><span class="lb">보건증 사진</span><small>찍기 · 사진첩에서 고르기</small></button>`;
+  if(docLive(v)&&hcSt!=='yes'){hcSt='yes';chips();updHc()}};
+if(typeof renderDocs==='function'){const rd=renderDocs;window.renderDocs=renderDocs=function(){rd.apply(this,arguments);renderHc()}}
+})();
 </script>
 </body>
 </html>
