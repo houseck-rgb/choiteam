@@ -4859,10 +4859,10 @@ function isDish(p){let n='';try{n=(posOf(p)||{}).name||''}catch(e){}return /설�
 function isHall(p){return /홀/.test(p.role||'')}
 function needNW(){return ['월','화','수','목','금','토','일']}
 function needRules(){return {
-'구로':{call:'구로동',fmt:'guro2',note:'월~금: 앞주방 5명 · 뒷주방(설거지) 2명 · 홀 3명 | 토·일·공휴일: 앞주방 5명 + 오후 주방 1명 · 뒷주방 2명 · 홀 4명 · 앞주방이 기준보다 많은 날은 남는 인원이 설거지 지원',
- parts:[{label:'앞주방',cat:'주방',test:p=>/앞주방/.test(p.role||''),need:(i,hol)=>hol?6:5,sub:'평일 5 · 주말·공휴 5+오후1'},{label:'뒷주방',cat:'설거지',test:p=>/뒷주방|뒤주방/.test(p.role||''),need:2,sub:'설거지 2'},{label:'홀',cat:'홀',test:isHall,need:(i,hol)=>hol?4:3,sub:'평일 3 · 주말·공휴 4'}],
- adjust:out=>{let A=out.parts[0],B=out.parts[1],H=out.parts[2],sur=Math.max(0,A.have-(out.hol?6:5)),mv=Math.min(sur,B.short);if(mv){B.short-=mv;B.help=mv}let sh=out.hol?'pm':'day';out.req={};if(A.short)out.req['주방|'+sh]=A.short;if(B.short)out.req['설거지|'+sh]=B.short;if(H&&H.short)out.req['홀|full']=H.short;out.short=A.short+B.short+(H?H.short:0)},
- shift:(cat,i,hol)=>cat==='홀'?'full':(hol?'pm':'day'),times:[['day','평일 주방 시간',''],['pm','토·일·공휴일 오후 시간',''],['full','홀 풀타임 시간','']]},
+'구로':{call:'구로동',fmt:'guro2',note:'주방 평일 7명(앞주방 5 · 뒷주방 설거지 2) · 홀 3명 | 토·일·공휴일: 주방 7명 + 오후 반타임 1명 · 홀 4명 · 앞주방이 기준보다 많은 날은 남는 인원이 설거지 지원',
+ parts:[{label:'앞주방',cat:'주방',test:p=>/앞주방/.test(p.role||''),need:(i,hol)=>hol?6:5,sub:'평일 5 · 주말·공휴 5+오후 반타임1'},{label:'뒷주방',cat:'설거지',test:p=>/뒷주방|뒤주방/.test(p.role||''),need:2,sub:'설거지 2'},{label:'홀',cat:'홀',test:isHall,need:(i,hol)=>hol?4:3,sub:'평일 3 · 주말·공휴 4'}],
+ adjust:out=>{let A=out.parts[0],B=out.parts[1],H=out.parts[2],sur=Math.max(0,A.have-(out.hol?6:5)),mv=Math.min(sur,B.short);if(mv){B.short-=mv;B.help=mv}out.req={};let ds=Math.min(A.short,Math.max(0,5-A.have)),ps=A.short-ds;if(ds)out.req['주방|day']=ds;if(ps)out.req['주방|pm']=ps;if(B.short)out.req['설거지|day']=B.short;if(H&&H.short)out.req['홀|full']=H.short;out.short=A.short+B.short+(H?H.short:0)},
+ shift:(cat,i,hol)=>cat==='홀'?'full':'day',times:[['day','주방 시간',''],['pm','토·일·공휴일 오후 반타임 시간',''],['full','홀 풀타임 시간','']]},
 '영등포':{call:'영등포점',fmt:'day',note:'설거지 휴무 → 오후 반타임 · 주방(설거지 제외) 월~목 2명, 금~일 3명 → 부족분 오후 · 홀 휴무 → 월~수 오후 반타임, 목~일 풀타임',
  parts:[{label:'설거지',cat:'주방',test:isDish,need:'all'},{label:'주방',cat:'주방',test:p=>!isHall(p)&&!isDish(p),need:[2,2,2,2,3,3,3]},{label:'홀',cat:'홀',test:isHall,need:'all'}],
  shift:(cat,i)=>cat==='홀'&&i>=3?'full':'pm',times:[['pm','오후 반타임 시간','5시~10시'],['full','풀타임 시간','10시~10시']]},
